@@ -1,0 +1,12 @@
+{
+  "club": "Robotics Club",
+  "event_name": "Hardware Hack Night",
+  "event_date": "2027-04-02",
+  "requester_email": "robotics.test@example.com",
+  "description": "Members build small circuits together to practice skills needed for the spring competition.",
+  "stated_total": 400,
+  "budget": [
+    {"item": "Electronics kits", "category": "supplies", "amount": 320},
+    {"item": "Snacks", "category": "food", "amount": 80}
+  ]
+}
