@@ -1,0 +1,8 @@
+{
+  "club": "Chess Club",
+  "event_name": "Blitz Night",
+  "description": "Members practice timed games.",
+  "budget": [
+    {"item": "Trophies", "category": "prizes", "amount": 50}
+  ]
+}
