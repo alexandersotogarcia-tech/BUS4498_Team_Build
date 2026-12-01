@@ -1,0 +1,13 @@
+{
+  "club": "Robotics Club",
+  "event_name": "Spring Kickoff Pizza Night",
+  "event_date": "2027-03-10",
+  "requester_email": "robotics.test@example.com",
+  "description": "A kickoff night helps new members meet the team and sign up for build groups.",
+  "stated_total": 480,
+  "budget": [
+    {"item": "Pizza for 40 members", "category": "food", "amount": 300},
+    {"item": "Soft drinks", "category": "food", "amount": 100},
+    {"item": "Printed flyers and sign-up sheets", "category": "printing", "amount": 80}
+  ]
+}
