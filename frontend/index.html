@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club Event Request Agent</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1c2430; --mute:#5b6675; --line:#d9dee5; --accent:#1f5eff; --ok:#14804a; --warn:#b45309; --bad:#b42318; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:20px 24px 0; max-width:900px; margin:0 auto; }
+  h1 { margin:0 0 4px; font-size:22px; }
+  header p { margin:0 0 12px; color:var(--mute); }
+  nav { display:flex; gap:4px; max-width:900px; margin:0 auto; padding:0 24px; }
+  nav button { border:1px solid var(--line); border-bottom:none; background:#eef0f4; padding:8px 16px; border-radius:8px 8px 0 0; font:inherit; cursor:pointer; }
+  nav button[aria-selected="true"] { background:var(--card); font-weight:600; }
+  main { max-width:900px; margin:0 auto; padding:0 24px 48px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:0 8px 8px 8px; padding:20px; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input, textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  textarea { min-height:90px; font-family:ui-monospace,Menlo,monospace; font-size:14px; }
+  button.primary { background:var(--accent); color:#fff; border:none; padding:10px 18px; border-radius:6px; font:inherit; cursor:pointer; margin-top:14px; }
+  button.secondary { background:#fff; border:1px solid var(--line); padding:8px 14px; border-radius:6px; font:inherit; cursor:pointer; }
+  button.danger { background:var(--bad); color:#fff; border:none; padding:8px 14px; border-radius:6px; font:inherit; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .hint { color:var(--mute); font-size:14px; }
+  .result { margin-top:16px; padding:12px 14px; border-radius:8px; border:1px solid var(--line); background:#fafbfc; white-space:pre-wrap; }
+  .result.ok { border-color:#a5d6b7; background:#f0faf4; }
+  .result.warn { border-color:#f2d29b; background:#fff8ec; }
+  .result.bad { border-color:#f0b6b0; background:#fff3f2; }
+  .req { border:1px solid var(--line); border-radius:8px; padding:14px; margin-top:14px; }
+  .req h3 { margin:0 0 4px; font-size:17px; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:999px; font-size:13px; border:1px solid var(--line); background:#eef0f4; }
+  .flags li { margin:2px 0; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+  .actions input { width:140px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Club Event Request Agent</h1>
+  <p>Submit a funding request for a club event. An AI agent reviews it against the funding policy; the faculty advisor makes the final decision.</p>
+</header>
+<nav role="tablist">
+  <button role="tab" id="tab-submit" aria-selected="true">Submit a request</button>
+  <button role="tab" id="tab-status" aria-selected="false">Check status</button>
+  <button role="tab" id="tab-advisor" aria-selected="false">Advisor</button>
+</nav>
+<main>
+  <section id="panel-submit">
+    <label for="quick">Quick fill (optional): paste a request as JSON</label>
+    <textarea id="quick" placeholder='{"club": "...", "event_name": "...", ...}'></textarea>
+    <button class="secondary" id="quick-fill" type="button">Fill the form from JSON</button>
+
+    <div class="row">
+      <div><label for="club">Club name</label><input id="club"></div>
+      <div><label for="event_name">Event name</label><input id="event_name"></div>
+      <div><label for="event_date">Event date</label><input id="event_date" type="date"></div>
+      <div><label for="requester_email">Your email</label><input id="requester_email" type="email"></div>
+    </div>
+    <label for="description">Why does this event serve club members? (one sentence)</label>
+    <textarea id="description" style="min-height:60px;font-family:inherit"></textarea>
+    <label for="budget">Budget lines (one per line: item, category, amount)</label>
+    <textarea id="budget" placeholder="Pizza for 40, food, 180"></textarea>
+    <label for="stated_total">Total you expect (optional)</label>
+    <input id="stated_total" type="number" step="0.01">
+    <button class="primary" id="submit-btn" type="button">Submit request</button>
+    <div id="submit-result" class="result" hidden></div>
+    <div id="reply-box" hidden>
+      <label for="reply">Your reply to the agent's question</label>
+      <textarea id="reply" style="min-height:60px;font-family:inherit"></textarea>
+      <button class="primary" id="reply-btn" type="button">Send reply</button>
+    </div>
+  </section>
+
+  <section id="panel-status" hidden>
+    <label for="status-id">Request ID</label>
+    <input id="status-id" placeholder="paste the ID you were given">
+    <button class="primary" id="status-btn" type="button">Check status</button>
+    <div id="status-result" class="result" hidden></div>
+  </section>
+
+  <section id="panel-advisor" hidden>
+    <label for="pin">Advisor passcode</label>
+    <input id="pin" type="password" autocomplete="off">
+    <button class="primary" id="load-btn" type="button">Load requests</button>
+    <button class="secondary" id="mem-btn" type="button">Show club memory</button>
+    <div id="advisor-msg" class="result" hidden></div>
+    <div id="advisor-list"></div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const cfg = window.APP_CONFIG;
+
+async function api(action, payload = {}) {
+  const res = await fetch(cfg.FUNCTION_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: cfg.ANON_KEY, Authorization: "Bearer " + cfg.ANON_KEY },
+    body: JSON.stringify({ action, ...payload }),
+  });
+  const data = await res.json().catch(() => ({ error: "Unreadable response" }));
+  if (!res.ok || data.error) throw new Error(data.error || "Request failed (" + res.status + ")");
+  return data;
+}
+
+function show(el, text, kind) {
+  el.hidden = false;
+  el.className = "result" + (kind ? " " + kind : "");
+  el.textContent = text;
+}
+
+// Tabs
+const tabs = ["submit", "status", "advisor"];
+tabs.forEach((t) => $("tab-" + t).addEventListener("click", () => {
+  tabs.forEach((x) => {
+    $("tab-" + x).setAttribute("aria-selected", String(x === t));
+    $("panel-" + x).hidden = x !== t;
+  });
+}));
+
+// Quick fill
+$("quick-fill").addEventListener("click", () => {
+  try {
+    const r = JSON.parse($("quick").value);
+    ["club", "event_name", "event_date", "requester_email", "description", "stated_total"].forEach((k) => { $(k).value = r[k] ?? ""; });
+    $("budget").value = (r.budget || []).map((b) => `${b.item}, ${b.category}, ${b.amount}`).join("\n");
+  } catch { show($("submit-result"), "That JSON could not be read.", "bad"); }
+});
+
+function readForm() {
+  const budget = $("budget").value.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
+    const p = l.split(",").map((s) => s.trim());
+    return { item: p[0] || "", category: (p[1] || "").toLowerCase(), amount: Number(p[2]) };
+  });
+  const st = $("stated_total").value;
+  return {
+    club: $("club").value, event_name: $("event_name").value, event_date: $("event_date").value,
+    requester_email: $("requester_email").value, description: $("description").value,
+    stated_total: st === "" ? null : Number(st), budget,
+  };
+}
+
+let currentId = null;
+
+function describeSubmit(d) {
+  if (d.status === "incomplete") return ["Your request is incomplete. Please fix: " + d.missing.join(", "), "warn"];
+  if (d.status === "duplicate") return ["This looks like a duplicate of request " + d.existing_id + ". Nothing was created.", "warn"];
+  if (d.status === "needs_info") return [`Request ID: ${d.request_id}\nThe agent has a question: ${d.question}`, "warn"];
+  return [`Request ID: ${d.request_id}\nStatus: waiting for the advisor's decision.\nAgent recommendation: ${d.recommendation}\n${d.reason || ""}`, "ok"];
+}
+
+$("submit-btn").addEventListener("click", async () => {
+  $("submit-btn").disabled = true; $("reply-box").hidden = true;
+  show($("submit-result"), "Reviewing...");
+  try {
+    const d = await api("submit", { request: readForm() });
+    const [text, kind] = describeSubmit(d);
+    show($("submit-result"), text, kind);
+    currentId = d.request_id || null;
+    $("reply-box").hidden = d.status !== "needs_info";
+  } catch (e) { show($("submit-result"), e.message, "bad"); }
+  $("submit-btn").disabled = false;
+});
+
+$("reply-btn").addEventListener("click", async () => {
+  $("reply-btn").disabled = true;
+  show($("submit-result"), "Re-reviewing with your reply...");
+  try {
+    const d = await api("reply", { request_id: currentId, message: $("reply").value });
+    const [text, kind] = describeSubmit(d);
+    show($("submit-result"), text, kind);
+    $("reply-box").hidden = d.status !== "needs_info";
+    if (d.status !== "needs_info") $("reply").value = "";
+  } catch (e) { show($("submit-result"), e.message, "bad"); }
+  $("reply-btn").disabled = false;
+});
+
+$("status-btn").addEventListener("click", async () => {
+  try {
+    const d = await api("status", { request_id: $("status-id").value.trim() });
+    let t = `${d.request.club}: ${d.request.event_name} (${d.request.event_date})\nStatus: ${d.request.status}`;
+    if (d.decision) t += `\nAdvisor decision: ${d.decision.decision}${d.decision.note ? " - " + d.decision.note : ""}`;
+    if (d.messages.length) t += "\n\nThread:\n" + d.messages.map((m) => `${m.role}: ${m.content}`).join("\n");
+    show($("status-result"), t, "ok");
+  } catch (e) { show($("status-result"), e.message, "bad"); }
+});
+
+// Advisor view with the human checkpoint
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+async function loadList() {
+  const out = $("advisor-list"); out.innerHTML = "";
+  try {
+    const { requests } = await api("list", { pin: $("pin").value });
+    $("advisor-msg").hidden = true;
+    if (!requests.length) return show($("advisor-msg"), "No requests yet.");
+    requests.forEach((r) => {
+      const rv = r.review;
+      const div = document.createElement("div");
+      div.className = "req";
+      const flags = (rv?.flags || []).map((f) => `<li><b>${esc(f.rule)}</b>: ${esc(f.detail)}</li>`).join("");
+      div.innerHTML = `
+        <h3>${esc(r.club)}: ${esc(r.event_name)} <span class="tag">${esc(r.status)}</span></h3>
+        <div class="hint">${esc(r.event_date)} · ${esc(r.requester_email)} · ID ${esc(r.id)}</div>
+        <p>Total (calculated): $${Number(r.computed_total).toFixed(2)}${r.stated_total != null ? ` · stated: $${Number(r.stated_total).toFixed(2)}` : ""}</p>
+        <p>${esc(r.description)}</p>
+        <ul>${(r.budget || []).map((b) => `<li>${esc(b.item)} (${esc(b.category)}): $${Number(b.amount).toFixed(2)}</li>`).join("")}</ul>
+        ${rv ? `<p><b>Agent recommends:</b> ${esc(rv.recommendation)}<br>${esc(rv.reason)}<br><span class="hint">${esc(rv.model)} · ${Number(rv.seconds).toFixed(1)} s · $${Number(rv.cost_usd).toFixed(4)}</span></p><ul class="flags">${flags}</ul>` : ""}`;
+      if (r.status === "pending_advisor") {
+        const box = document.createElement("div");
+        box.className = "actions";
+        box.innerHTML = `
+          <input placeholder="Note (optional)" data-f="note" style="width:220px">
+          <input placeholder="Edit amount" data-f="amount" type="number" step="0.01">
+          <button class="primary" data-d="approve" style="margin:0">Approve and post</button>
+          <button class="secondary" data-d="edit">Approve edited amount</button>
+          <button class="danger" data-d="reject">Reject</button>
+          <div class="hint" style="flex-basis:100%">Approving posts an announcement to the club's Discord channel. Nothing is sent until you choose.</div>`;
+        box.querySelectorAll("button").forEach((b) => b.addEventListener("click", async () => {
+          const body = { pin: $("pin").value, request_id: r.id, decision: b.dataset.d,
+            note: box.querySelector('[data-f="note"]').value, amount: Number(box.querySelector('[data-f="amount"]').value) };
+          box.querySelectorAll("button").forEach((x) => (x.disabled = true));
+          try {
+            const d = await api("decide", body);
+            show($("advisor-msg"), `Decision saved: ${d.status}.${d.posted ? " Announcement posted." : d.tool_error ? " Not posted: " + d.tool_error : ""}`, d.posted || body.decision === "reject" ? "ok" : "warn");
+            loadList();
+          } catch (e) { show($("advisor-msg"), e.message, "bad"); box.querySelectorAll("button").forEach((x) => (x.disabled = false)); }
+        }));
+        div.appendChild(box);
+      }
+      out.appendChild(div);
+    });
+  } catch (e) { show($("advisor-msg"), e.message, "bad"); }
+}
+$("load-btn").addEventListener("click", loadList);
+
+$("mem-btn").addEventListener("click", async () => {
+  try {
+    const { memory } = await api("memory", { pin: $("pin").value });
+    show($("advisor-msg"), memory.length ? memory.map((m) => `${m.club}: ${m.note}`).join("\n") : "No saved memory yet.", "ok");
+  } catch (e) { show($("advisor-msg"), e.message, "bad"); }
+});
+</script>
+</body>
+</html>
