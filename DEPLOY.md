@@ -1,0 +1,41 @@
+# Deploying the Club Event Request Agent
+
+You need free accounts at GitHub, Supabase, Anthropic (for an API key), Discord, and a static host (GitHub Pages works). Never paste a key or password into the repo.
+
+## 1. Database
+1. Create a Supabase project.
+2. Open SQL Editor and run `supabase/schema.sql`.
+
+## 2. Discord channel (the external tool)
+1. In a Discord server you own, open a channel, then Edit Channel, Integrations, Webhooks, New Webhook, Copy Webhook URL.
+
+## 3. Backend
+Install the Supabase CLI, then from the repo root:
+
+```
+supabase login
+supabase link --project-ref YOUR-PROJECT-REF
+supabase secrets set ANTHROPIC_API_KEY=your-key
+supabase secrets set ADVISOR_PIN=club-advisor-demo
+supabase secrets set DISCORD_WEBHOOK_URL=your-webhook-url
+supabase secrets set SKILL_BASE_URL=https://raw.githubusercontent.com/YOUR-USER/YOUR-REPO/main/agent/skills/budget-review
+supabase functions deploy agent --no-verify-jwt
+```
+
+The agent downloads `SKILL.md` and `policy.csv` from your public repo every time it reviews a request, so a change to the Skill takes effect after you commit it.
+
+## 4. Frontend
+1. Edit `frontend/config.js`: set `FUNCTION_URL` to `https://YOUR-PROJECT-REF.supabase.co/functions/v1/agent` and `ANON_KEY` to your project's anon (public) key.
+2. Publish the `frontend` folder, for example with GitHub Pages (Settings, Pages, deploy from a folder; if GitHub only offers `/docs` or root, copy the three frontend files there).
+3. Put the final address into `HANDOFF.md` where it says `[PUBLIC LINK]`.
+
+## 5. Check it
+Run test case N1 from `HANDOFF.md`. Ask another team to follow `HANDOFF.md` before you submit.
+
+## Model comparison for the demo
+From the repo root: `ANTHROPIC_API_KEY=your-key node scripts/compare-models.mjs`. It runs the cases on two models and prints passes, seconds per case, and cost per case.
+
+## Known limits
+- Anyone with the link can submit requests; there is no rate limit yet.
+- The advisor passcode is one shared value, not individual accounts.
+- If Discord is down the decision is still saved, with status `approved_not_posted`.
