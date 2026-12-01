@@ -15,3 +15,16 @@
 **Out of scope:** Paying out funds, booking venues, and changing club policy.
 
 **Workflow:** See [our_team_agent/agent/workflow-of-tasks.md](our_team_agent/agent/workflow-of-tasks.md).
+
+## The app
+
+| Part | Where |
+|---|---|
+| Web page (frontend) | `frontend/` |
+| Database | `supabase/schema.sql` |
+| Agent on the server (backend) | `supabase/functions/agent/` |
+| Skill used every review | `agent/skills/budget-review/` |
+| Test cases and data | `HANDOFF.md`, `test-data/` |
+| How to deploy | `DEPLOY.md` |
+
+No keys or passwords are stored in this repository; they live in Supabase Secrets.
