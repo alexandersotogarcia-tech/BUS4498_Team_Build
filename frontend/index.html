@@ -181,7 +181,7 @@
       <div><label for="f-skill">Your skill level</label>
         <select id="f-skill"><option value="">Any</option><option>beginner</option><option>intermediate</option><option>advanced</option></select></div>
     </div>
-    <button class="primary" id="find-btn" type="button">Find games</button> <button class="secondary" id="near-cp" type="button">Near Cal Poly (93407)</button>
+    <button class="primary" id="find-btn" type="button">Find games</button> <button class="secondary" id="near-cp" type="button">Near Cal Poly (93407)</button> <button class="secondary" id="use-loc" type="button">Use my location</button>
     <div class="views"><button class="secondary" data-view="schedule" aria-pressed="true" type="button">Schedule by date</button> <button class="secondary" data-view="market" aria-pressed="false" type="button">Browse by NBA market</button></div>
     <div id="date-strip" class="strip"></div>
     <div id="find-msg" class="result" hidden></div>
@@ -359,6 +359,35 @@ function downloadIcs(g) {
   const a = document.createElement("a"); a.href = url; a.download = "pickup-basketball.ics"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// ---------- Travel: estimates, directions and a printable trip report ----------
+// Estimates come from straight-line distance (x1.3 for roads) and typical speeds; Directions links open real routes.
+function travelEst(miles) {
+  if (miles == null) return null;
+  const road = miles * 1.3, mph = road < 10 ? 25 : road < 100 ? 40 : 55;
+  return { road: Math.round(road * 10) / 10, drive: Math.max(3, Math.round(road / mph * 60)),
+    bike: road <= 30 ? Math.max(2, Math.round(road / 11 * 60)) : null, walk: road <= 4 ? Math.max(2, Math.round(road / 3 * 60)) : null };
+}
+const fmtMin = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`);
+const courtName = (g) => String(g.court_name).replace(/ \(sample\)$/, "");
+function mapsUrl(g, mode) {
+  const p = new URLSearchParams({ api: "1", destination: `${courtName(g)}, ${g.court_area || ""} ${g.zip}`, travelmode: mode });
+  const o = $("f-zip").value.trim(); if (/^\d{5}$/.test(o)) p.set("origin", o);
+  return "https://www.google.com/maps/dir/?" + p;
+}
+function tripReport(g) {
+  const t = travelEst(g.miles), o = $("f-zip").value.trim(), oz = (window.ZIPS || {})[o];
+  const start = new Date(`${g.game_date}T${g.start_time}:00`);
+  const leave = t ? new Date(start.getTime() - (t.drive + 10) * 60000) : null;
+  const hhmm = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const row = (a, b) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`;
+  const html = `<!doctype html><meta charset="utf-8"><title>Trip report</title><style>body{font:16px system-ui;max-width:640px;margin:30px auto;padding:0 16px;color:#111}h1{margin:0 0 4px}td{padding:6px 10px;border-bottom:1px solid #ddd}td:first-child{font-weight:700;width:38%}.note{color:#555;font-size:13px}button{padding:8px 14px;font-weight:700}@media print{button{display:none}}</style>
+  <h1>Trip report</h1><div class="note">AM·PM Hoops · Cal Poly SLO students</div><h2>${esc(courtName(g))}</h2>
+  <table>${row("When", `${fmtDay(g.game_date)} at ${fmtTime(g.start_time)} (${g.duration_minutes} min)`)}${row("Where", `${g.court_area || ""} ${g.zip}`)}${row("Game", `${g.format}, ${g.skill_level}, ${g.age_group}`)}${row("Spots open", `${g.spots_open} of ${g.max_players}`)}${row("Host", g.host_name)}
+  ${t ? row("Starting from", oz ? `${o} (${oz[2]}, ${oz[3]})` : "your ZIP") + row("Straight-line distance", `${g.miles} mi`) + row("Estimated road distance", `${t.road} mi`) + row("Drive (estimate)", fmtMin(t.drive)) + row("Bike (estimate)", t.bike ? fmtMin(t.bike) : "too far to bike") + row("Walk (estimate)", t.walk ? fmtMin(t.walk) : "too far to walk") + row("Leave by (drive, arrive 10 min early)", hhmm(leave)) : row("Travel", "Enter your ZIP code on the Find a game tab to see travel times.")}</table>
+  <p class="note">Travel times are rough estimates from straight-line distance. Use the Directions buttons on the game for the real route and live traffic.</p><button onclick="window.print()">Print or save as PDF</button>`;
+  const url = URL.createObjectURL(new Blob([html], { type: "text/html" })); window.open(url, "_blank"); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
 function card(g, reason, rank) {
   const div = document.createElement("div");
   div.className = "req" + (reason ? " pick" : "");
@@ -371,8 +400,12 @@ function card(g, reason, rank) {
     <p>${esc(g.description)}</p>
     ${reason ? `<div class="pickwhy">${esc(reason)}</div>` : ""}
     <p><b>${g.spots_open}</b> of ${g.max_players} spots open</p>
-    <div class="calrow"><button type="button" data-cal="ics">Add to calendar (.ics)</button><a href="${esc(googleCalUrl(g))}" target="_blank" rel="noopener noreferrer">Google Calendar</a></div>`;
+    ${(() => { const t = travelEst(g.miles); return t ? `<div class="hint travel">Estimated travel: drive ~${fmtMin(t.drive)}${t.bike ? ` · bike ~${fmtMin(t.bike)}` : ""}${t.walk ? ` · walk ~${fmtMin(t.walk)}` : ""} (rough estimates)</div>` : ""; })()}
+    <div class="calrow"><button type="button" data-cal="ics">Add to calendar (.ics)</button><a href="${esc(googleCalUrl(g))}" target="_blank" rel="noopener noreferrer">Google Calendar</a>
+      <a href="${esc(mapsUrl(g, "driving"))}" target="_blank" rel="noopener noreferrer">Drive directions</a><a href="${esc(mapsUrl(g, "bicycling"))}" target="_blank" rel="noopener noreferrer">Bike directions</a><a href="${esc(mapsUrl(g, "walking"))}" target="_blank" rel="noopener noreferrer">Walk directions</a>
+      <button type="button" data-trip="1">Plan my trip</button></div>`;
   div.querySelector('[data-cal="ics"]').addEventListener("click", () => downloadIcs(g));
+  div.querySelector('[data-trip="1"]').addEventListener("click", () => tripReport(g));
   if (g.spots_open > 0) {
     const box = document.createElement("div");
     box.className = "actions";
@@ -490,6 +523,17 @@ async function loadTicker() {
 }
 loadTicker(); setInterval(loadTicker, 60000);
 $("near-cp").addEventListener("click", () => { $("f-zip").value = "93407"; $("f-zip").dispatchEvent(new Event("input")); $("f-radius").value = "25"; $("f-state").value = ""; findGames(); });
+$("use-loc").addEventListener("click", () => {
+  const lab = $("f-zip-label");
+  if (!navigator.geolocation) { lab.textContent = "Your browser can't share location. Type your ZIP code instead."; return; }
+  lab.textContent = "Finding your location...";
+  navigator.geolocation.getCurrentPosition((pos) => {
+    let best = null, bd = 1e9; const { latitude: la, longitude: lo } = pos.coords;
+    for (const [zip, v] of Object.entries(window.ZIPS || {})) { const d = dist(la, lo, v[0], v[1]); if (d < bd) { bd = d; best = zip; } }
+    if (!best || bd > 50) { lab.textContent = "You seem to be outside the US ZIP table. Type a ZIP code instead."; return; }
+    $("f-zip").value = best; $("f-zip").dispatchEvent(new Event("input")); $("f-radius").value = "25"; $("f-state").value = ""; findGames();
+  }, () => { lab.textContent = "Location was blocked. Type your ZIP code instead."; }, { timeout: 10000 });
+});
 $("near-cp").click(); // auto-load nearby games on open
 zipLabel("f-zip", "f-zip-label"); zipLabel("zip", "zip-label");
 

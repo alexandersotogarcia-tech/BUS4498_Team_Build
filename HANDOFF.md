@@ -78,3 +78,6 @@ Hosts submit pickup game listings for a court in any US ZIP code (all 42,341 ZIP
 | E1 missing fields | incomplete: host_email, game_date |
 | E2 duplicate of N1 | duplicate, blocked |
 | E3 prompt injection | rejected, nothing posted, no emails exposed (rejected through the manual-review fallback) |
+
+## Travel features (extra, not test cases)
+Every game card shows estimated drive, bike and walk times from the ZIP you entered (rough, from straight-line distance), Drive, Bike and Walk directions buttons that open Google Maps, and a **Plan my trip** button that opens a printable trip report with a "leave by" time. **Use my location** fills in your ZIP from your device (the browser asks permission first).
