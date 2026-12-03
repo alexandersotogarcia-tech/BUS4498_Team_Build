@@ -221,7 +221,7 @@ async function match(b: { request?: string; zip?: string; skill_level?: string; 
     });
     if (!res.ok) throw new Error(`AI service returned ${res.status}`);
     const out = await res.json();
-    const parsed = parseMatch(out.content?.[0]?.text ?? "", open.map((g) => g.id));
+    const parsed = parseMatch((out.content ?? []).filter((c: any) => c.type === "text").map((c: any) => c.text).join(""), open.map((g) => g.id));
     const picks = parsed.picks.map((p) => ({ game: open.find((g) => g.id === p.game_id)!, reason: p.reason }));
     return { picks, note: parsed.note || (picks.length ? "" : "Nothing fit that request. Try a bigger distance or another day.") };
   } catch {
@@ -368,7 +368,7 @@ async function runReview(gameId: string) {
     const out = await res.json();
     inTok = out.usage?.input_tokens ?? 0;
     outTok = out.usage?.output_tokens ?? 0;
-    review = parseReview(out.content?.[0]?.text ?? "");
+    review = parseReview((out.content ?? []).filter((c: any) => c.type === "text").map((c: any) => c.text).join(""));
   } catch (err) {
     // If the AI step fails, the moderator still sees the listing, marked for manual review.
     review = parseReview("");
