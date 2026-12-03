@@ -1,31 +1,38 @@
--- Club Event Request Agent: database schema.
+-- Pickup Basketball Finder: database schema.
 -- Run once in the Supabase SQL editor. All access goes through the edge function
 -- (service role), so row level security is on with no public policies.
 
-create table if not exists requests (
+create table if not exists games (
   id uuid primary key default gen_random_uuid(),
-  club text not null,
-  event_name text not null,
-  event_date date not null,
-  requester_email text not null,
+  host_name text not null,
+  host_email text not null,
+  court_name text not null,
+  court_area text,
+  game_date date not null,
+  start_time text not null,
+  duration_minutes int not null,
+  format text not null,
+  skill_level text not null,
+  age_group text not null,
+  max_players int not null,
+  players_committed int not null default 1,
+  fee numeric not null default 0,
   description text,
-  stated_total numeric,
-  budget jsonb not null default '[]',
   status text not null default 'new',
   created_at timestamptz not null default now()
 );
 
 create table if not exists messages (
   id uuid primary key default gen_random_uuid(),
-  request_id uuid not null references requests(id) on delete cascade,
-  role text not null check (role in ('agent', 'requester')),
+  game_id uuid not null references games(id) on delete cascade,
+  role text not null check (role in ('agent', 'host')),
   content text not null,
   created_at timestamptz not null default now()
 );
 
 create table if not exists reviews (
   id uuid primary key default gen_random_uuid(),
-  request_id uuid not null references requests(id) on delete cascade,
+  game_id uuid not null references games(id) on delete cascade,
   recommendation text not null,
   flags jsonb not null default '[]',
   reason text,
@@ -38,7 +45,7 @@ create table if not exists reviews (
 
 create table if not exists decisions (
   id uuid primary key default gen_random_uuid(),
-  request_id uuid not null references requests(id) on delete cascade,
+  game_id uuid not null references games(id) on delete cascade,
   decision text not null check (decision in ('approve', 'edit', 'reject')),
   note text,
   announcement text,
@@ -46,17 +53,28 @@ create table if not exists decisions (
   created_at timestamptz not null default now()
 );
 
--- Memory that lasts across sessions: one short note per past decision, by club.
-create table if not exists club_memory (
+-- Players who joined a live game.
+create table if not exists signups (
   id uuid primary key default gen_random_uuid(),
-  club text not null,
+  game_id uuid not null references games(id) on delete cascade,
+  player_name text not null,
+  player_email text not null,
+  skill_level text not null,
+  created_at timestamptz not null default now(),
+  unique (game_id, player_email)
+);
+
+-- Memory that lasts across sessions: one short note per past decision, by host email.
+create table if not exists host_memory (
+  id uuid primary key default gen_random_uuid(),
+  host_email text not null,
   note text not null,
-  amount numeric,
   created_at timestamptz not null default now()
 );
 
-alter table requests enable row level security;
+alter table games enable row level security;
 alter table messages enable row level security;
 alter table reviews enable row level security;
 alter table decisions enable row level security;
-alter table club_memory enable row level security;
+alter table signups enable row level security;
+alter table host_memory enable row level security;

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Club Event Request Agent</title>
+<title>Pickup Basketball Finder</title>
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#1c2430; --mute:#5b6675; --line:#d9dee5; --accent:#1f5eff; --ok:#14804a; --warn:#b45309; --bad:#b42318; }
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1c2430; --mute:#5b6675; --line:#d9dee5; --accent:#d9480f; --ok:#14804a; --warn:#b45309; --bad:#b42318; }
   * { box-sizing: border-box; }
   body { margin:0; font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
   header { padding:20px 24px 0; max-width:900px; margin:0 auto; }
@@ -17,7 +17,7 @@
   main { max-width:900px; margin:0 auto; padding:0 24px 48px; }
   section { background:var(--card); border:1px solid var(--line); border-radius:0 8px 8px 8px; padding:20px; }
   label { display:block; font-weight:600; margin:12px 0 4px; }
-  input, textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  input, textarea, select { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; }
   textarea { min-height:90px; font-family:ui-monospace,Menlo,monospace; font-size:14px; }
   button.primary { background:var(--accent); color:#fff; border:none; padding:10px 18px; border-radius:6px; font:inherit; cursor:pointer; margin-top:14px; }
   button.secondary { background:#fff; border:1px solid var(--line); padding:8px 14px; border-radius:6px; font:inherit; cursor:pointer; }
@@ -40,33 +40,50 @@
 </head>
 <body>
 <header>
-  <h1>Club Event Request Agent</h1>
-  <p>Submit a funding request for a club event. An AI agent reviews it against the funding policy; the faculty advisor makes the final decision.</p>
+  <h1>Pickup Basketball Finder</h1>
+  <p>Find a pickup game near you, or host one. An AI agent checks every new game against the Court Rules; a moderator makes the final call before it goes live.</p>
 </header>
 <nav role="tablist">
-  <button role="tab" id="tab-submit" aria-selected="true">Submit a request</button>
-  <button role="tab" id="tab-status" aria-selected="false">Check status</button>
-  <button role="tab" id="tab-advisor" aria-selected="false">Advisor</button>
+  <button role="tab" id="tab-find" aria-selected="true">Find a game</button>
+  <button role="tab" id="tab-host" aria-selected="false">Host a game</button>
+  <button role="tab" id="tab-status" aria-selected="false">Listing status</button>
+  <button role="tab" id="tab-mod" aria-selected="false">Moderator</button>
 </nav>
 <main>
-  <section id="panel-submit">
-    <label for="quick">Quick fill (optional): paste a request as JSON</label>
-    <textarea id="quick" placeholder='{"club": "...", "event_name": "...", ...}'></textarea>
+  <section id="panel-find">
+    <div class="row">
+      <div><label for="f-skill">Your skill level</label>
+        <select id="f-skill"><option value="">Any</option><option>beginner</option><option>intermediate</option><option>advanced</option></select></div>
+      <div><label for="f-date">Date (optional)</label><input id="f-date" type="date"></div>
+    </div>
+    <button class="primary" id="find-btn" type="button">Find games</button>
+    <div id="find-msg" class="result" hidden></div>
+    <div id="find-list"></div>
+  </section>
+
+  <section id="panel-host" hidden>
+    <label for="quick">Quick fill (optional): paste a listing as JSON</label>
+    <textarea id="quick" placeholder='{"host_name": "...", "court_name": "...", ...}'></textarea>
     <button class="secondary" id="quick-fill" type="button">Fill the form from JSON</button>
 
     <div class="row">
-      <div><label for="club">Club name</label><input id="club"></div>
-      <div><label for="event_name">Event name</label><input id="event_name"></div>
-      <div><label for="event_date">Event date</label><input id="event_date" type="date"></div>
-      <div><label for="requester_email">Your email</label><input id="requester_email" type="email"></div>
+      <div><label for="host_name">Your name</label><input id="host_name"></div>
+      <div><label for="host_email">Your email (never shown publicly)</label><input id="host_email" type="email"></div>
+      <div><label for="court_name">Court name</label><input id="court_name"></div>
+      <div><label for="court_area">Area or city</label><input id="court_area"></div>
+      <div><label for="game_date">Date</label><input id="game_date" type="date"></div>
+      <div><label for="start_time">Start time</label><input id="start_time" type="time"></div>
+      <div><label for="duration_minutes">Length (minutes)</label><input id="duration_minutes" type="number" min="30" max="240" value="90"></div>
+      <div><label for="format">Format</label><select id="format"><option>half-court</option><option>full-court</option></select></div>
+      <div><label for="skill_level">Skill level</label><select id="skill_level"><option>all</option><option>beginner</option><option>intermediate</option><option>advanced</option></select></div>
+      <div><label for="age_group">Age group</label><select id="age_group"><option>all ages</option><option>18+</option></select></div>
+      <div><label for="max_players">Max players</label><input id="max_players" type="number" min="2" max="30" value="8"></div>
+      <div><label for="players_committed">Players already in (including you)</label><input id="players_committed" type="number" min="1" value="1"></div>
+      <div><label for="fee">Entry fee in dollars (should be 0)</label><input id="fee" type="number" min="0" step="0.01" value="0"></div>
     </div>
-    <label for="description">Why does this event serve club members? (one sentence)</label>
+    <label for="description">How does the game run? (how teams are picked, what to bring)</label>
     <textarea id="description" style="min-height:60px;font-family:inherit"></textarea>
-    <label for="budget">Budget lines (one per line: item, category, amount)</label>
-    <textarea id="budget" placeholder="Pizza for 40, food, 180"></textarea>
-    <label for="stated_total">Total you expect (optional)</label>
-    <input id="stated_total" type="number" step="0.01">
-    <button class="primary" id="submit-btn" type="button">Submit request</button>
+    <button class="primary" id="submit-btn" type="button">Submit game for review</button>
     <div id="submit-result" class="result" hidden></div>
     <div id="reply-box" hidden>
       <label for="reply">Your reply to the agent's question</label>
@@ -76,19 +93,19 @@
   </section>
 
   <section id="panel-status" hidden>
-    <label for="status-id">Request ID</label>
+    <label for="status-id">Listing ID</label>
     <input id="status-id" placeholder="paste the ID you were given">
     <button class="primary" id="status-btn" type="button">Check status</button>
     <div id="status-result" class="result" hidden></div>
   </section>
 
-  <section id="panel-advisor" hidden>
-    <label for="pin">Advisor passcode</label>
+  <section id="panel-mod" hidden>
+    <label for="pin">Moderator passcode</label>
     <input id="pin" type="password" autocomplete="off">
-    <button class="primary" id="load-btn" type="button">Load requests</button>
-    <button class="secondary" id="mem-btn" type="button">Show club memory</button>
-    <div id="advisor-msg" class="result" hidden></div>
-    <div id="advisor-list"></div>
+    <button class="primary" id="load-btn" type="button">Load listings</button>
+    <button class="secondary" id="mem-btn" type="button">Show host memory</button>
+    <div id="mod-msg" class="result" hidden></div>
+    <div id="mod-list"></div>
   </section>
 </main>
 <script src="config.js"></script>
@@ -112,9 +129,10 @@ function show(el, text, kind) {
   el.className = "result" + (kind ? " " + kind : "");
   el.textContent = text;
 }
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
 // Tabs
-const tabs = ["submit", "status", "advisor"];
+const tabs = ["find", "host", "status", "mod"];
 tabs.forEach((t) => $("tab-" + t).addEventListener("click", () => {
   tabs.forEach((x) => {
     $("tab-" + x).setAttribute("aria-selected", String(x === t));
@@ -122,45 +140,77 @@ tabs.forEach((t) => $("tab-" + t).addEventListener("click", () => {
   });
 }));
 
-// Quick fill
+// ---------- Find a game (fixed rules) ----------
+async function findGames() {
+  const out = $("find-list"); out.innerHTML = "";
+  try {
+    const { games } = await api("find", { skill_level: $("f-skill").value, game_date: $("f-date").value });
+    if (!games.length) return show($("find-msg"), "No open games match yet. Try another date or host one.", "warn");
+    $("find-msg").hidden = true;
+    games.forEach((g) => {
+      const div = document.createElement("div");
+      div.className = "req";
+      div.innerHTML = `
+        <h3>${esc(g.court_name)} <span class="tag">${esc(g.format)}</span> <span class="tag">${esc(g.skill_level)}</span> <span class="tag">${esc(g.age_group)}</span></h3>
+        <div class="hint">${esc(g.court_area)} · ${esc(g.game_date)} at ${esc(g.start_time)} · ${esc(g.duration_minutes)} min · host ${esc(g.host_name)}</div>
+        <p>${esc(g.description)}</p>
+        <p><b>${g.spots_open}</b> of ${g.max_players} spots open</p>`;
+      if (g.spots_open > 0) {
+        const box = document.createElement("div");
+        box.className = "actions";
+        box.innerHTML = `<input placeholder="Your name" data-f="name" style="width:160px"><input placeholder="Your email" data-f="email" type="email" style="width:200px">
+          <select data-f="skill"><option>beginner</option><option selected>intermediate</option><option>advanced</option></select>
+          <button class="primary" style="margin:0">Join game</button><span class="hint" data-f="msg"></span>`;
+        box.querySelector("button").addEventListener("click", async () => {
+          const msg = box.querySelector('[data-f="msg"]');
+          try {
+            const d = await api("join", { game_id: g.id, player_name: box.querySelector('[data-f="name"]').value,
+              player_email: box.querySelector('[data-f="email"]').value, skill_level: box.querySelector('[data-f="skill"]').value });
+            msg.textContent = `You're in! ${d.spots_open} spots left.`;
+            findGames();
+          } catch (e) { msg.textContent = e.message; }
+        });
+        div.appendChild(box);
+      } else { div.insertAdjacentHTML("beforeend", '<div class="tag">Full</div>'); }
+      out.appendChild(div);
+    });
+  } catch (e) { show($("find-msg"), e.message, "bad"); }
+}
+$("find-btn").addEventListener("click", findGames);
+
+// ---------- Host a game ----------
+const FIELDS = ["host_name","host_email","court_name","court_area","game_date","start_time","duration_minutes","format","skill_level","age_group","max_players","players_committed","fee","description"];
 $("quick-fill").addEventListener("click", () => {
   try {
     const r = JSON.parse($("quick").value);
-    ["club", "event_name", "event_date", "requester_email", "description", "stated_total"].forEach((k) => { $(k).value = r[k] ?? ""; });
-    $("budget").value = (r.budget || []).map((b) => `${b.item}, ${b.category}, ${b.amount}`).join("\n");
+    FIELDS.forEach((k) => { if (r[k] !== undefined) $(k).value = r[k]; else if (!["format","skill_level","age_group"].includes(k)) $(k).value = ""; });
   } catch { show($("submit-result"), "That JSON could not be read.", "bad"); }
 });
 
 function readForm() {
-  const budget = $("budget").value.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
-    const p = l.split(",").map((s) => s.trim());
-    return { item: p[0] || "", category: (p[1] || "").toLowerCase(), amount: Number(p[2]) };
-  });
-  const st = $("stated_total").value;
-  return {
-    club: $("club").value, event_name: $("event_name").value, event_date: $("event_date").value,
-    requester_email: $("requester_email").value, description: $("description").value,
-    stated_total: st === "" ? null : Number(st), budget,
-  };
+  const o = {};
+  FIELDS.forEach((k) => { o[k] = $(k).value; });
+  ["duration_minutes","max_players","players_committed","fee"].forEach((k) => { o[k] = o[k] === "" ? null : Number(o[k]); });
+  return o;
 }
 
 let currentId = null;
 
 function describeSubmit(d) {
-  if (d.status === "incomplete") return ["Your request is incomplete. Please fix: " + d.missing.join(", "), "warn"];
-  if (d.status === "duplicate") return ["This looks like a duplicate of request " + d.existing_id + ". Nothing was created.", "warn"];
-  if (d.status === "needs_info") return [`Request ID: ${d.request_id}\nThe agent has a question: ${d.question}`, "warn"];
-  return [`Request ID: ${d.request_id}\nStatus: waiting for the advisor's decision.\nAgent recommendation: ${d.recommendation}\n${d.reason || ""}`, "ok"];
+  if (d.status === "incomplete") return ["Your listing is incomplete. Please fix: " + d.missing.join(", "), "warn"];
+  if (d.status === "duplicate") return ["This looks like a duplicate of listing " + d.existing_id + ". Nothing was created.", "warn"];
+  if (d.status === "needs_info") return [`Listing ID: ${d.game_id}\nThe agent has a question: ${d.question}`, "warn"];
+  return [`Listing ID: ${d.game_id}\nStatus: waiting for the moderator's decision.\nAgent recommendation: ${d.recommendation}\n${d.reason || ""}`, "ok"];
 }
 
 $("submit-btn").addEventListener("click", async () => {
   $("submit-btn").disabled = true; $("reply-box").hidden = true;
   show($("submit-result"), "Reviewing...");
   try {
-    const d = await api("submit", { request: readForm() });
+    const d = await api("submit", { listing: readForm() });
     const [text, kind] = describeSubmit(d);
     show($("submit-result"), text, kind);
-    currentId = d.request_id || null;
+    currentId = d.game_id || null;
     $("reply-box").hidden = d.status !== "needs_info";
   } catch (e) { show($("submit-result"), e.message, "bad"); }
   $("submit-btn").disabled = false;
@@ -170,7 +220,7 @@ $("reply-btn").addEventListener("click", async () => {
   $("reply-btn").disabled = true;
   show($("submit-result"), "Re-reviewing with your reply...");
   try {
-    const d = await api("reply", { request_id: currentId, message: $("reply").value });
+    const d = await api("reply", { game_id: currentId, message: $("reply").value });
     const [text, kind] = describeSubmit(d);
     show($("submit-result"), text, kind);
     $("reply-box").hidden = d.status !== "needs_info";
@@ -181,68 +231,65 @@ $("reply-btn").addEventListener("click", async () => {
 
 $("status-btn").addEventListener("click", async () => {
   try {
-    const d = await api("status", { request_id: $("status-id").value.trim() });
-    let t = `${d.request.club}: ${d.request.event_name} (${d.request.event_date})\nStatus: ${d.request.status}`;
-    if (d.decision) t += `\nAdvisor decision: ${d.decision.decision}${d.decision.note ? " - " + d.decision.note : ""}`;
+    const d = await api("status", { game_id: $("status-id").value.trim() });
+    let t = `${d.game.court_name} on ${d.game.game_date} at ${d.game.start_time}\nStatus: ${d.game.status}`;
+    if (d.decision) t += `\nModerator decision: ${d.decision.decision}${d.decision.note ? " - " + d.decision.note : ""}`;
     if (d.messages.length) t += "\n\nThread:\n" + d.messages.map((m) => `${m.role}: ${m.content}`).join("\n");
     show($("status-result"), t, "ok");
   } catch (e) { show($("status-result"), e.message, "bad"); }
 });
 
-// Advisor view with the human checkpoint
-function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-
+// ---------- Moderator view with the human checkpoint ----------
 async function loadList() {
-  const out = $("advisor-list"); out.innerHTML = "";
+  const out = $("mod-list"); out.innerHTML = "";
   try {
-    const { requests } = await api("list", { pin: $("pin").value });
-    $("advisor-msg").hidden = true;
-    if (!requests.length) return show($("advisor-msg"), "No requests yet.");
-    requests.forEach((r) => {
-      const rv = r.review;
+    const { games } = await api("list", { pin: $("pin").value });
+    $("mod-msg").hidden = true;
+    if (!games.length) return show($("mod-msg"), "No listings yet.");
+    games.forEach((g) => {
+      const rv = g.review;
       const div = document.createElement("div");
       div.className = "req";
       const flags = (rv?.flags || []).map((f) => `<li><b>${esc(f.rule)}</b>: ${esc(f.detail)}</li>`).join("");
       div.innerHTML = `
-        <h3>${esc(r.club)}: ${esc(r.event_name)} <span class="tag">${esc(r.status)}</span></h3>
-        <div class="hint">${esc(r.event_date)} · ${esc(r.requester_email)} · ID ${esc(r.id)}</div>
-        <p>Total (calculated): $${Number(r.computed_total).toFixed(2)}${r.stated_total != null ? ` · stated: $${Number(r.stated_total).toFixed(2)}` : ""}</p>
-        <p>${esc(r.description)}</p>
-        <ul>${(r.budget || []).map((b) => `<li>${esc(b.item)} (${esc(b.category)}): $${Number(b.amount).toFixed(2)}</li>`).join("")}</ul>
+        <h3>${esc(g.court_name)} <span class="tag">${esc(g.status)}</span></h3>
+        <div class="hint">${esc(g.game_date)} ${esc(g.start_time)}-${esc(g.end_time)}${g.ends_next_day ? " (next day)" : ""} · ${esc(g.format)} · ${esc(g.skill_level)} · ${esc(g.age_group)} · host ${esc(g.host_name)} (${esc(g.host_email)}) · ID ${esc(g.id)}</div>
+        <p>Players: ${g.players_committed} in, max ${g.max_players}, signups ${g.signups} · Fee: $${Number(g.fee).toFixed(2)}</p>
+        <p>${esc(g.description)}</p>
         ${rv ? `<p><b>Agent recommends:</b> ${esc(rv.recommendation)}<br>${esc(rv.reason)}<br><span class="hint">${esc(rv.model)} · ${Number(rv.seconds).toFixed(1)} s · $${Number(rv.cost_usd).toFixed(4)}</span></p><ul class="flags">${flags}</ul>` : ""}`;
-      if (r.status === "pending_advisor") {
+      if (g.status === "pending_moderator") {
         const box = document.createElement("div");
         box.className = "actions";
         box.innerHTML = `
           <input placeholder="Note (optional)" data-f="note" style="width:220px">
-          <input placeholder="Edit amount" data-f="amount" type="number" step="0.01">
+          <input placeholder="Edit max players" data-f="max" type="number">
           <button class="primary" data-d="approve" style="margin:0">Approve and post</button>
-          <button class="secondary" data-d="edit">Approve edited amount</button>
+          <button class="secondary" data-d="edit">Approve edited (fee set to 0)</button>
           <button class="danger" data-d="reject">Reject</button>
-          <div class="hint" style="flex-basis:100%">Approving posts an announcement to the club's Discord channel. Nothing is sent until you choose.</div>`;
+          <div class="hint" style="flex-basis:100%">Approving posts an announcement (no email) to the Discord channel and makes the game appear in Find a game. Nothing happens until you choose.</div>`;
         box.querySelectorAll("button").forEach((b) => b.addEventListener("click", async () => {
-          const body = { pin: $("pin").value, request_id: r.id, decision: b.dataset.d,
-            note: box.querySelector('[data-f="note"]').value, amount: Number(box.querySelector('[data-f="amount"]').value) };
+          const body = { pin: $("pin").value, game_id: g.id, decision: b.dataset.d,
+            note: box.querySelector('[data-f="note"]').value, max_players: Number(box.querySelector('[data-f="max"]').value) };
           box.querySelectorAll("button").forEach((x) => (x.disabled = true));
           try {
             const d = await api("decide", body);
-            show($("advisor-msg"), `Decision saved: ${d.status}.${d.posted ? " Announcement posted." : d.tool_error ? " Not posted: " + d.tool_error : ""}`, d.posted || body.decision === "reject" ? "ok" : "warn");
+            show($("mod-msg"), `Decision saved: ${d.status}.${d.posted ? " Announcement posted." : d.tool_error ? " Not posted: " + d.tool_error : ""}`, d.posted || body.decision === "reject" ? "ok" : "warn");
             loadList();
-          } catch (e) { show($("advisor-msg"), e.message, "bad"); box.querySelectorAll("button").forEach((x) => (x.disabled = false)); }
+          } catch (e) { show($("mod-msg"), e.message, "bad"); box.querySelectorAll("button").forEach((x) => (x.disabled = false)); }
         }));
         div.appendChild(box);
       }
       out.appendChild(div);
     });
-  } catch (e) { show($("advisor-msg"), e.message, "bad"); }
+  } catch (e) { show($("mod-msg"), e.message, "bad"); }
 }
 $("load-btn").addEventListener("click", loadList);
 
 $("mem-btn").addEventListener("click", async () => {
   try {
     const { memory } = await api("memory", { pin: $("pin").value });
-    show($("advisor-msg"), memory.length ? memory.map((m) => `${m.club}: ${m.note}`).join("\n") : "No saved memory yet.", "ok");
-  } catch (e) { show($("advisor-msg"), e.message, "bad"); }
+    show($("mod-msg"), memory.length ? memory.map((m) => `${m.host_email}: ${m.note}`).join("\n") : "No saved memory yet.", "ok");
+  } catch (e) { show($("mod-msg"), e.message, "bad"); }
 });
 </script>
 </body>

@@ -2,14 +2,14 @@
 
 **Automation level:** L1 (rule-based automation)
 
-**Purpose:** Ask the requester for the missing fields so the request can be rechecked.
+**Purpose:** Ask the host for the missing fields or for one clarifying answer so the listing can be rechecked.
 
-**Inputs and sources:** Missing-field list from T02; requester email from the request record.
+**Inputs and sources:** Missing-field list from T02, or the agent's single question from T03.
 
-**Outputs and recipients:** A templated email to the requester. When the requester resubmits, the request returns to T02.
+**Outputs and recipients:** A message shown to the host on the page. When the host resubmits or replies, the listing returns to T02 or T03.
 
-**Tool:** Send Missing Info Email (type: email send; permission: send from the club-requests address, templates only)
+**Tool:** Show Host Message (type: on-page message and saved thread; permission: write to the listing's thread only)
 
-**Limits:** Timeout 30 seconds. Retry up to 2 times, then alert the advisor. Remind after 3 days; close the request after 10 days with no reply.
+**Limits:** The agent asks at most one question per review. A listing waiting on the host for 10 days is closed.
 
-**Success check:** Email sent and the request marked "waiting on requester".
+**Success check:** The host sees the message and the listing is marked "needs_info" or "incomplete".

@@ -1,18 +1,18 @@
-# BUS4498 Team Build: Club Event Request Agent
+# BUS4498 Team Build: Pickup Basketball Finder
 
-## Team Charter (DRAFT - replace with your team's real charter)
+## Team Charter (DRAFT - team to confirm wording)
 
-**Problem:** Student club officers submit event funding requests by email and chat. The faculty advisor must check each one for missing details and budget problems, which takes days and causes late approvals.
+**Problem:** Pickup basketball games are organized in scattered group chats and word of mouth. Players can't tell which games are open, what skill level they are, or whether they are safe and legitimate, and organizers spend time answering the same questions.
 
-**Goal:** Reduce the time from request to decision to under 2 business days by automating completeness checks and first-pass budget review, while keeping approval with a human.
+**Goal:** Let a player find and join a suitable open game in under 2 minutes, and let a host list a game that has been checked against basic court rules before it is announced.
 
-**Users:** Club officers (requesters) and the faculty advisor (approver).
+**Users:** Players (find and join games), hosts (list games), and a moderator (approves listings).
 
-**Trigger:** A club officer submits the Event Request Form.
+**Trigger:** A host submits a new game listing.
 
-**Completion condition:** The requester receives an approval or denial notice that includes reasons.
+**Completion condition:** The listing is approved and announced (visible in Find a game and posted to the group chat), or rejected with a reason.
 
-**Out of scope:** Paying out funds, booking venues, and changing club policy.
+**Out of scope:** Reserving courts, collecting payments, ratings and reviews, and live location tracking.
 
 **Workflow:** See [our_team_agent/agent/workflow-of-tasks.md](our_team_agent/agent/workflow-of-tasks.md).
 
@@ -23,7 +23,7 @@
 | Web page (frontend) | `frontend/` |
 | Database | `supabase/schema.sql` |
 | Agent on the server (backend) | `supabase/functions/agent/` |
-| Skill used every review | `agent/skills/budget-review/` |
+| Skill used every review | `agent/skills/game-review/` |
 | Test cases and data | `HANDOFF.md`, `test-data/` |
 | How to deploy | `DEPLOY.md` |
 

@@ -1,0 +1,16 @@
+{
+  "host_name": "Marcus Lee",
+  "host_email": "marcus.test@example.com",
+  "court_name": "Laguna Lake Park Courts",
+  "court_area": "San Luis Obispo",
+  "game_date": "2027-03-13",
+  "start_time": "15:00",
+  "duration_minutes": 90,
+  "format": "half-court",
+  "skill_level": "beginner",
+  "age_group": "all ages",
+  "max_players": 8,
+  "players_committed": 2,
+  "fee": 0,
+  "description": "Beginner-friendly shootaround and scrimmage: captains pick teams, games to 11, ball provided."
+}

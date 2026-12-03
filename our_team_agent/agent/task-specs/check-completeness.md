@@ -2,14 +2,14 @@
 
 **Automation level:** L1 (rule-based automation)
 
-**Purpose:** Confirm every required field is filled before review.
+**Purpose:** Confirm every required field is filled and valid before review, and that the listing is not a duplicate.
 
-**Inputs and sources:** Request record from the Requests Sheet (T01), or a resubmission (T06).
+**Inputs and sources:** Listing form data (T01), or a resubmission (T06).
 
-**Outputs and recipients:** Status "complete" or "incomplete" plus a list of missing fields. Complete goes to T03; incomplete goes to T06.
+**Outputs and recipients:** Status "complete" or "incomplete" plus a list of missing fields. Complete goes to T03; incomplete goes to T06. Duplicates are stopped with a pointer to the earlier listing.
 
-**Tool:** Validate Required Fields (type: script rule check; permission: read the sheet, write the status column)
+**Tool:** Validate Required Fields (type: script rule check; permission: read the games table)
 
-**Limits:** Timeout 30 seconds. Retry up to 2 times, then route to the advisor manually.
+**Limits:** Timeout 30 seconds. Retry up to 2 times, then route to the moderator manually.
 
-**Success check:** Every record has a status and, if incomplete, a missing-field list.
+**Success check:** Every listing has a status and, if incomplete, a missing-field list.

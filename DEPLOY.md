@@ -1,6 +1,6 @@
-# Deploying the Club Event Request Agent
+# Deploying the Pickup Basketball Finder
 
-You need free accounts at GitHub, Supabase, Anthropic (for an API key), Discord, and a static host (GitHub Pages works). Never paste a key or password into the repo.
+You need free accounts at GitHub, Supabase, Anthropic (for an API key), and Discord. Never paste a key or password into the repo.
 
 ## 1. Database
 1. Create a Supabase project.
@@ -16,17 +16,17 @@ Install the Supabase CLI, then from the repo root:
 supabase login
 supabase link --project-ref YOUR-PROJECT-REF
 supabase secrets set ANTHROPIC_API_KEY=your-key
-supabase secrets set ADVISOR_PIN=club-advisor-demo
+supabase secrets set MODERATOR_PIN=hoops-moderator-demo
 supabase secrets set DISCORD_WEBHOOK_URL=your-webhook-url
-supabase secrets set SKILL_BASE_URL=https://raw.githubusercontent.com/YOUR-USER/YOUR-REPO/main/agent/skills/budget-review
+supabase secrets set SKILL_BASE_URL=https://raw.githubusercontent.com/YOUR-USER/YOUR-REPO/main/agent/skills/game-review
 supabase functions deploy agent --no-verify-jwt
 ```
 
-The agent downloads `SKILL.md` and `policy.csv` from your public repo every time it reviews a request, so a change to the Skill takes effect after you commit it.
+The agent downloads `SKILL.md` and `policy.csv` from your public repo every time it reviews a listing, so a change to the Skill takes effect after you commit it.
 
 ## 4. Frontend
 1. Edit `frontend/config.js`: set `FUNCTION_URL` to `https://YOUR-PROJECT-REF.supabase.co/functions/v1/agent` and `ANON_KEY` to your project's anon (public) key.
-2. Publish the `frontend` folder, for example with GitHub Pages (Settings, Pages, deploy from a folder; if GitHub only offers `/docs` or root, copy the three frontend files there).
+2. With GitHub Pages on the repo root, the page is at `https://YOUR-USER.github.io/YOUR-REPO/frontend/`.
 3. Put the final address into `HANDOFF.md` where it says `[PUBLIC LINK]`.
 
 ## 5. Check it
@@ -36,6 +36,7 @@ Run test case N1 from `HANDOFF.md`. Ask another team to follow `HANDOFF.md` befo
 From the repo root: `ANTHROPIC_API_KEY=your-key node scripts/compare-models.mjs`. It runs the cases on two models and prints passes, seconds per case, and cost per case.
 
 ## Known limits
-- Anyone with the link can submit requests; there is no rate limit yet.
-- The advisor passcode is one shared value, not individual accounts.
-- If Discord is down the decision is still saved, with status `approved_not_posted`.
+- Anyone with the link can submit listings and join games; there is no rate limit and no player accounts.
+- The moderator passcode is one shared value, not individual accounts.
+- Two people joining the last spot at the same moment could both get in; a real launch would enforce this in the database.
+- If Discord is down the decision is still saved, with status `approved_not_posted`, and the game still appears in Find a game.

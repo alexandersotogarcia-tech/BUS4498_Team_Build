@@ -1,0 +1,8 @@
+rule_id,rule,limit
+R1,Every game needs a named venue that is a public court or recreation center or a court where the host has permission,named venue required
+R2,Player count: half-court games 4 to 10 players and full-court games 10 to 20 players,4-20 players
+R3,Games must start and end between 06:00 and 22:00,06:00-22:00
+R4,No entry fees or wagers or betting of any kind,0 USD
+R5,The description must say in one sentence how the game runs (how teams are picked and what to bring) so a stranger knows what to expect,required
+R6,Games must be listed at least 1 day before they start,1 day
+R7,A host may run only one game per day,1 game per day

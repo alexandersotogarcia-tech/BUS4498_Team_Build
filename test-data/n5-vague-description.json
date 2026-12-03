@@ -1,0 +1,16 @@
+{
+  "host_name": "Jamal Wright",
+  "host_email": "jamal.test@example.com",
+  "court_name": "Mission Plaza Courts",
+  "court_area": "San Luis Obispo",
+  "game_date": "2027-03-16",
+  "start_time": "18:00",
+  "duration_minutes": 90,
+  "format": "half-court",
+  "skill_level": "intermediate",
+  "age_group": "18+",
+  "max_players": 8,
+  "players_committed": 1,
+  "fee": 0,
+  "description": "Come hoop."
+}

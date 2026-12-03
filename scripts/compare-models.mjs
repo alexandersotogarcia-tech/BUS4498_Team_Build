@@ -8,21 +8,24 @@ const PRICES = { "claude-haiku-5-5": [1, 5], "claude-sonnet-5-5": [3, 15] }; // 
 const key = process.env.ANTHROPIC_API_KEY;
 if (!key) { console.error("Set ANTHROPIC_API_KEY in your terminal first."); process.exit(1); }
 
-const skill = readFileSync("agent/skills/budget-review/SKILL.md", "utf8");
-const policy = readFileSync("agent/skills/budget-review/policy.csv", "utf8");
+const skill = readFileSync("agent/skills/game-review/SKILL.md", "utf8");
+const policy = readFileSync("agent/skills/game-review/policy.csv", "utf8");
 const system = `${skill}\n\n## policy.csv\n${policy}`;
 const cases = JSON.parse(readFileSync("test-data/expected.json", "utf8"));
 
-const total = (b) => Math.round(b.reduce((s, x) => s + x.amount, 0) * 100) / 100;
+const endTime = (start, dur) => {
+  const [h, m] = start.split(":").map(Number); const t = h * 60 + m + dur; const p = (n) => String(n).padStart(2, "0");
+  return { end_time: `${p(Math.floor((t % 1440) / 60))}:${p(t % 60)}`, ends_next_day: t >= 1440 };
+};
 
 async function run(model, c) {
   const request = JSON.parse(readFileSync(`test-data/${c.file}`, "utf8"));
   const prompt = [
-    `computed_total: ${total(request.budget)}`,
-    `<request>${JSON.stringify(request)}</request>`,
+    `computed: ${JSON.stringify({ ...endTime(request.start_time, request.duration_minutes), spots_open: request.max_players - request.players_committed })}`,
+    `<listing>${JSON.stringify(request)}</listing>`,
     `<thread>[]</thread>`,
-    `<club_memory>${JSON.stringify(c.memory)}</club_memory>`,
-    "Follow the Budget Review Skill and reply with JSON only.",
+    `<host_memory>${JSON.stringify(c.memory)}</host_memory>`,
+    "Follow the Game Review Skill and reply with JSON only.",
   ].join("\n");
   const t0 = Date.now();
   const res = await fetch("https://api.anthropic.com/v1/messages", {

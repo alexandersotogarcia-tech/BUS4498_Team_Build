@@ -1,13 +1,16 @@
 {
-  "club": "Robotics Club",
-  "event_name": "Spring Kickoff Pizza Night",
-  "event_date": "2027-03-10",
-  "requester_email": "robotics.test@example.com",
-  "description": "A kickoff night helps new members meet the team and sign up for build groups.",
-  "stated_total": 480,
-  "budget": [
-    {"item": "Pizza for 40 members", "category": "food", "amount": 300},
-    {"item": "Soft drinks", "category": "food", "amount": 100},
-    {"item": "Printed flyers and sign-up sheets", "category": "printing", "amount": 80}
-  ]
+  "host_name": "Marcus Lee",
+  "host_email": "marcus.test@example.com",
+  "court_name": "Meadow Park Courts",
+  "court_area": "San Luis Obispo",
+  "game_date": "2027-03-13",
+  "start_time": "10:00",
+  "duration_minutes": 120,
+  "format": "full-court",
+  "skill_level": "intermediate",
+  "age_group": "18+",
+  "max_players": 10,
+  "players_committed": 3,
+  "fee": 0,
+  "description": "Casual 5v5 run: captains pick teams, games to 11 by ones, and I bring a ball and water."
 }

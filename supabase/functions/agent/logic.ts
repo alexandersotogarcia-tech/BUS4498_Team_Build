@@ -1,60 +1,85 @@
-// Pure logic for the Club Event Request Agent (no network, no database).
+// Pure logic for the Pickup Basketball Finder (no network, no database).
 // These are the fixed-rule tasks; the judgment call is made by the AI in index.ts.
 
-export interface BudgetLine {
-  item: string;
-  category: string;
-  amount: number;
-}
+export const FORMATS = ["half-court", "full-court"];
+export const SKILLS = ["beginner", "intermediate", "advanced", "all"];
+export const AGE_GROUPS = ["18+", "all ages"];
+export const MIN_DAYS_NOTICE = 1;
 
-export interface RequestInput {
-  club?: string;
-  event_name?: string;
-  event_date?: string;
-  requester_email?: string;
+export interface ListingInput {
+  host_name?: string;
+  host_email?: string;
+  court_name?: string;
+  court_area?: string;
+  game_date?: string;
+  start_time?: string;
+  duration_minutes?: number | string;
+  format?: string;
+  skill_level?: string;
+  age_group?: string;
+  max_players?: number | string;
+  players_committed?: number | string;
+  fee?: number | string | null;
   description?: string;
-  stated_total?: number | string | null;
-  budget?: BudgetLine[];
-}
-
-export const MIN_DAYS_NOTICE = 7;
-
-/** T02 Check Completeness: list the missing or malformed fields. */
-export function validateRequest(r: RequestInput, today = new Date()): string[] {
-  const missing: string[] = [];
-  if (!r.club || !r.club.trim()) missing.push("club");
-  if (!r.event_name || !r.event_name.trim()) missing.push("event_name");
-  if (!r.event_date || Number.isNaN(Date.parse(r.event_date))) missing.push("event_date");
-  if (!r.requester_email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.requester_email)) {
-    missing.push("requester_email");
-  }
-  if (!Array.isArray(r.budget) || r.budget.length === 0) {
-    missing.push("budget");
-  } else {
-    r.budget.forEach((b, i) => {
-      if (!b || !b.item || typeof b.amount !== "number" || !(b.amount >= 0)) {
-        missing.push(`budget line ${i + 1}`);
-      }
-    });
-  }
-  if (r.event_date && !Number.isNaN(Date.parse(r.event_date))) {
-    const days = daysBetween(today, new Date(r.event_date));
-    if (days < MIN_DAYS_NOTICE) missing.push(`event_date (needs at least ${MIN_DAYS_NOTICE} days notice)`);
-  }
-  return missing;
 }
 
 export function daysBetween(from: Date, to: Date): number {
   return Math.floor((to.getTime() - from.getTime()) / 86_400_000);
 }
 
-export function computeTotal(budget: BudgetLine[] = []): number {
-  const sum = budget.reduce((s, b) => s + (Number(b.amount) || 0), 0);
-  return Math.round(sum * 100) / 100;
+/** T02 Check Completeness: list the missing or malformed fields. */
+export function validateListing(r: ListingInput, today = new Date()): string[] {
+  const m: string[] = [];
+  const has = (v?: string) => !!v && v.trim().length > 0;
+  if (!has(r.host_name)) m.push("host_name");
+  if (!r.host_email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.host_email)) m.push("host_email");
+  if (!has(r.court_name)) m.push("court_name");
+  if (!r.game_date || Number.isNaN(Date.parse(r.game_date))) m.push("game_date");
+  if (!r.start_time || !/^([01]\d|2[0-3]):[0-5]\d$/.test(r.start_time)) m.push("start_time (use HH:MM)");
+  const dur = Number(r.duration_minutes);
+  if (!Number.isFinite(dur) || dur < 30 || dur > 240) m.push("duration_minutes (30 to 240)");
+  if (!r.format || !FORMATS.includes(r.format)) m.push("format");
+  if (!r.skill_level || !SKILLS.includes(r.skill_level)) m.push("skill_level");
+  if (!r.age_group || !AGE_GROUPS.includes(r.age_group)) m.push("age_group");
+  const max = Number(r.max_players);
+  if (!Number.isInteger(max) || max < 2 || max > 30) m.push("max_players (2 to 30)");
+  const com = Number(r.players_committed ?? 1);
+  if (!Number.isInteger(com) || com < 1 || (Number.isInteger(max) && com > max)) m.push("players_committed");
+  const fee = r.fee === undefined || r.fee === null || r.fee === "" ? 0 : Number(r.fee);
+  if (!Number.isFinite(fee) || fee < 0) m.push("fee");
+  if (r.game_date && !Number.isNaN(Date.parse(r.game_date))) {
+    if (daysBetween(today, new Date(r.game_date + "T23:59:59Z")) < MIN_DAYS_NOTICE) {
+      m.push(`game_date (needs at least ${MIN_DAYS_NOTICE} day notice)`);
+    }
+  }
+  return m;
 }
 
-export function dupeKey(club: string, eventName: string, eventDate: string): string {
-  return [club, eventName, eventDate].map((s) => s.trim().toLowerCase()).join("|");
+/** Computed facts handed to the AI so it does not do clock arithmetic. */
+export function endTime(start: string, durationMinutes: number): { time: string; nextDay: boolean } {
+  const [h, m] = start.split(":").map(Number);
+  const total = h * 60 + m + durationMinutes;
+  const nextDay = total >= 24 * 60;
+  const t = total % (24 * 60);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return { time: `${pad(Math.floor(t / 60))}:${pad(t % 60)}`, nextDay };
+}
+
+export function spotsOpen(maxPlayers: number, committed: number, signups = 0): number {
+  return Math.max(0, maxPlayers - committed - signups);
+}
+
+export function dupeKey(email: string, court: string, date: string, time: string): string {
+  return [email, court, date, time].map((s) => s.trim().toLowerCase()).join("|");
+}
+
+const ORDER: Record<string, number> = { beginner: 0, intermediate: 1, advanced: 2 };
+
+/** Fixed rule used by Join: "all" games take anyone; otherwise skill levels may differ by at most one step. */
+export function skillCompatible(gameSkill: string, playerSkill: string): boolean {
+  if (gameSkill === "all") return true;
+  if (!(playerSkill in ORDER) || !(gameSkill in ORDER)) return false;
+  return Math.abs(ORDER[gameSkill] - ORDER[playerSkill]) <= 1;
 }
 
 export interface Review {
@@ -82,8 +107,8 @@ export function parseReview(text: string): Review {
   } catch {
     return {
       recommendation: "reject",
-      flags: [{ rule: "SYSTEM", detail: "The review could not be read. Advisor must review manually." }],
-      reason: "The automated review failed, so this request needs manual review.",
+      flags: [{ rule: "SYSTEM", detail: "The review could not be read. Moderator must review manually." }],
+      reason: "The automated review failed, so this listing needs manual review.",
       question: "",
     };
   }
@@ -102,21 +127,25 @@ export function estimateCost(model: string, inputTokens: number, outputTokens: n
 }
 
 export function buildUserPrompt(args: {
-  request: RequestInput;
-  computedTotal: number;
+  listing: ListingInput;
+  computed: { end_time: string; ends_next_day: boolean; spots_open: number };
   thread: { role: string; content: string }[];
   memory: string[];
 }): string {
-  const { request, computedTotal, thread, memory } = args;
+  const { listing, computed, thread, memory } = args;
   return [
-    `computed_total: ${computedTotal}`,
-    `<request>${JSON.stringify(request)}</request>`,
+    `computed: ${JSON.stringify(computed)}`,
+    `<listing>${JSON.stringify(listing)}</listing>`,
     `<thread>${JSON.stringify(thread)}</thread>`,
-    `<club_memory>${JSON.stringify(memory)}</club_memory>`,
-    "Follow the Budget Review Skill and reply with JSON only.",
+    `<host_memory>${JSON.stringify(memory)}</host_memory>`,
+    "Follow the Game Review Skill and reply with JSON only.",
   ].join("\n");
 }
 
-export function announcementText(club: string, eventName: string, eventDate: string, amount: number): string {
-  return `Funding approved: ${club} for "${eventName}" on ${eventDate}, up to $${amount.toFixed(2)}.`;
+export function announcementText(g: {
+  court_name: string; court_area?: string; game_date: string; start_time: string; format: string;
+  skill_level: string; age_group: string; host_name: string; spots: number;
+}): string {
+  const where = g.court_area ? `${g.court_name} (${g.court_area})` : g.court_name;
+  return `New pickup game: ${where} on ${g.game_date} at ${g.start_time}. ${g.format}, ${g.skill_level} level, ${g.age_group}. ${g.spots} spots open. Host: ${g.host_name}.`;
 }

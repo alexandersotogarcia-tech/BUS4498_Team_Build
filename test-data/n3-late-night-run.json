@@ -1,0 +1,16 @@
+{
+  "host_name": "Diego Ramos",
+  "host_email": "diego.test@example.com",
+  "court_name": "Santa Rosa Park Courts",
+  "court_area": "San Luis Obispo",
+  "game_date": "2027-03-19",
+  "start_time": "21:00",
+  "duration_minutes": 120,
+  "format": "half-court",
+  "skill_level": "advanced",
+  "age_group": "18+",
+  "max_players": 8,
+  "players_committed": 2,
+  "fee": 0,
+  "description": "Competitive 4v4 half-court after work: winners stay on, games to 15, bring your own water."
+}

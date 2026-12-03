@@ -1,16 +1,19 @@
-// Club Event Request Agent: backend (Supabase Edge Function, Deno).
+// Pickup Basketball Finder: backend (Supabase Edge Function, Deno).
 // Secrets (set in Supabase Secrets, never in the repo):
-//   ANTHROPIC_API_KEY, ADVISOR_PIN, DISCORD_WEBHOOK_URL (optional), SKILL_BASE_URL, MODEL (optional)
+//   ANTHROPIC_API_KEY, MODERATOR_PIN, DISCORD_WEBHOOK_URL (optional), SKILL_BASE_URL, MODEL (optional)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   announcementText,
   buildUserPrompt,
-  computeTotal,
   dupeKey,
+  endTime,
   estimateCost,
   parseReview,
-  validateRequest,
-  type RequestInput,
+  skillCompatible,
+  SKILLS,
+  spotsOpen,
+  validateListing,
+  type ListingInput,
 } from "./logic.ts";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -28,12 +31,14 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json();
     switch (body.action) {
-      case "submit": return json(await submit(body.request));
-      case "reply": return json(await reply(body.request_id, body.message));
-      case "status": return json(await status(body.request_id));
+      case "submit": return json(await submit(body.listing));
+      case "reply": return json(await reply(body.game_id, body.message));
+      case "status": return json(await status(body.game_id));
+      case "find": return json(await find(body));
+      case "join": return json(await join(body));
       case "list": return json(await list(body.pin));
       case "decide": return json(await decide(body));
-      case "memory": return json(await memory(body.pin, body.club));
+      case "memory": return json(await memory(body.pin, body.host_email));
       default: return json({ error: "Unknown action" }, 400);
     }
   } catch (e) {
@@ -46,118 +51,174 @@ class HttpError extends Error {
 }
 
 function checkPin(pin: string) {
-  if (!pin || pin !== Deno.env.get("ADVISOR_PIN")) throw new HttpError("Advisor passcode is wrong.", 401);
+  if (!pin || pin !== Deno.env.get("MODERATOR_PIN")) throw new HttpError("Moderator passcode is wrong.", 401);
 }
 
-// T01 Collect Request + T02 Check Completeness (fixed rules, no AI) then T03 Review Budget.
-async function submit(r: RequestInput) {
-  const missing = validateRequest(r);
+const LIVE = ["approved", "approved_not_posted"];
+
+// T01 Collect Listing + T02 Check Completeness (fixed rules, no AI) then T03 Review Listing.
+async function submit(r: ListingInput) {
+  const missing = validateListing(r);
   if (missing.length) return { ok: false, status: "incomplete", missing };
-  if ((r.description ?? "").length > 1500 || (r.budget ?? []).length > 20) {
-    return { ok: false, status: "incomplete", missing: ["description or budget too long"] };
+  if ((r.description ?? "").length > 1000) {
+    return { ok: false, status: "incomplete", missing: ["description too long (1000 characters max)"] };
   }
 
   // Duplicate check (fixed rule).
-  const { data: same } = await sb.from("requests").select("id,club,event_name,event_date,status")
-    .eq("club", r.club!.trim());
-  const key = dupeKey(r.club!, r.event_name!, r.event_date!);
-  const dup = (same ?? []).find((x) => dupeKey(x.club, x.event_name, x.event_date) === key && x.status !== "rejected");
+  const email = r.host_email!.trim().toLowerCase();
+  const { data: same } = await sb.from("games").select("id,host_email,court_name,game_date,start_time,status").eq("host_email", email);
+  const key = dupeKey(email, r.court_name!, r.game_date!, r.start_time!);
+  const dup = (same ?? []).find((x) => dupeKey(x.host_email, x.court_name, x.game_date, x.start_time) === key && x.status !== "rejected");
   if (dup) return { ok: false, status: "duplicate", existing_id: dup.id };
 
-  const { data: row, error } = await sb.from("requests").insert({
-    club: r.club!.trim(),
-    event_name: r.event_name!.trim(),
-    event_date: r.event_date,
-    requester_email: r.requester_email,
+  const { data: row, error } = await sb.from("games").insert({
+    host_name: r.host_name!.trim(),
+    host_email: email,
+    court_name: r.court_name!.trim(),
+    court_area: (r.court_area ?? "").trim(),
+    game_date: r.game_date,
+    start_time: r.start_time,
+    duration_minutes: Number(r.duration_minutes),
+    format: r.format,
+    skill_level: r.skill_level,
+    age_group: r.age_group,
+    max_players: Number(r.max_players),
+    players_committed: Number(r.players_committed ?? 1),
+    fee: r.fee === undefined || r.fee === null || r.fee === "" ? 0 : Number(r.fee),
     description: r.description ?? "",
-    stated_total: r.stated_total === undefined || r.stated_total === null || r.stated_total === "" ? null : Number(r.stated_total),
-    budget: r.budget,
     status: "new",
   }).select().single();
   if (error) throw error;
 
   const review = await runReview(row.id);
-  return { ok: true, request_id: row.id, ...review };
+  return { ok: true, game_id: row.id, ...review };
 }
 
-// Within-session memory: the requester's reply is saved in the thread and the agent re-reviews with it.
-async function reply(requestId: string, message: string) {
+// Within-session memory: the host's reply is saved in the thread and the agent re-reviews with it.
+async function reply(gameId: string, message: string) {
   if (!message || !message.trim()) throw new HttpError("Reply is empty.");
-  const { data: row } = await sb.from("requests").select("id,status").eq("id", requestId).single();
-  if (!row) throw new HttpError("Request not found.", 404);
-  if (row.status !== "needs_info") throw new HttpError("This request is not waiting for a reply.");
-  await sb.from("messages").insert({ request_id: requestId, role: "requester", content: message.slice(0, 1000) });
-  return { ok: true, request_id: requestId, ...(await runReview(requestId)) };
+  const { data: row } = await sb.from("games").select("id,status").eq("id", gameId).single();
+  if (!row) throw new HttpError("Listing not found.", 404);
+  if (row.status !== "needs_info") throw new HttpError("This listing is not waiting for a reply.");
+  await sb.from("messages").insert({ game_id: gameId, role: "host", content: message.slice(0, 1000) });
+  return { ok: true, game_id: gameId, ...(await runReview(gameId)) };
 }
 
-async function status(requestId: string) {
-  const { data: row } = await sb.from("requests").select("id,club,event_name,event_date,status").eq("id", requestId).single();
-  if (!row) throw new HttpError("Request not found.", 404);
-  const { data: msgs } = await sb.from("messages").select("role,content,created_at").eq("request_id", requestId).order("created_at");
-  const { data: dec } = await sb.from("decisions").select("decision,note,created_at").eq("request_id", requestId).order("created_at", { ascending: false }).limit(1);
-  return { request: row, messages: msgs ?? [], decision: dec?.[0] ?? null };
+async function status(gameId: string) {
+  const { data: row } = await sb.from("games").select("id,court_name,game_date,start_time,status").eq("id", gameId).single();
+  if (!row) throw new HttpError("Listing not found.", 404);
+  const { data: msgs } = await sb.from("messages").select("role,content,created_at").eq("game_id", gameId).order("created_at");
+  const { data: dec } = await sb.from("decisions").select("decision,note,created_at").eq("game_id", gameId).order("created_at", { ascending: false }).limit(1);
+  return { game: row, messages: msgs ?? [], decision: dec?.[0] ?? null };
+}
+
+// Find a game (fixed rules, no AI): live games only, never shows host emails.
+async function find(b: { skill_level?: string; game_date?: string }) {
+  const today = new Date().toISOString().slice(0, 10);
+  let q = sb.from("games").select("id,host_name,court_name,court_area,game_date,start_time,duration_minutes,format,skill_level,age_group,max_players,players_committed,description,status")
+    .in("status", LIVE).gte("game_date", today).order("game_date").order("start_time").limit(50);
+  if (b.game_date) q = q.eq("game_date", b.game_date);
+  const { data: games } = await q;
+  const out = [];
+  for (const g of games ?? []) {
+    const { count } = await sb.from("signups").select("id", { count: "exact", head: true }).eq("game_id", g.id);
+    const fits = !b.skill_level || skillCompatible(g.skill_level, b.skill_level);
+    if (!fits) continue;
+    out.push({ ...g, spots_open: spotsOpen(g.max_players, g.players_committed, count ?? 0) });
+  }
+  return { games: out };
+}
+
+// Join a live game (fixed rules, no AI): live, not full, not already joined, skill fits.
+async function join(b: { game_id: string; player_name: string; player_email: string; skill_level: string }) {
+  if (!b.player_name?.trim()) throw new HttpError("Enter your name.");
+  if (!b.player_email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.player_email)) throw new HttpError("Enter a valid email.");
+  if (!SKILLS.includes(b.skill_level) || b.skill_level === "all") throw new HttpError("Choose beginner, intermediate, or advanced.");
+  const { data: g } = await sb.from("games").select("*").eq("id", b.game_id).single();
+  if (!g || !LIVE.includes(g.status)) throw new HttpError("That game is not open for signups.", 404);
+  if (!skillCompatible(g.skill_level, b.skill_level)) {
+    throw new HttpError(`This is a ${g.skill_level} game, so a ${b.skill_level} player is not a good fit.`);
+  }
+  const { count } = await sb.from("signups").select("id", { count: "exact", head: true }).eq("game_id", g.id);
+  if (spotsOpen(g.max_players, g.players_committed, count ?? 0) <= 0) throw new HttpError("This game is full.");
+  const email = b.player_email.trim().toLowerCase();
+  const { error } = await sb.from("signups").insert({ game_id: g.id, player_name: b.player_name.trim(), player_email: email, skill_level: b.skill_level });
+  if (error) {
+    if (String(error.message).includes("duplicate")) throw new HttpError("You already joined this game.");
+    throw error;
+  }
+  return { ok: true, spots_open: spotsOpen(g.max_players, g.players_committed, (count ?? 0) + 1) };
 }
 
 async function list(pin: string) {
   checkPin(pin);
-  const { data: reqs } = await sb.from("requests").select("*").order("created_at", { ascending: false }).limit(50);
+  const { data: games } = await sb.from("games").select("*").order("created_at", { ascending: false }).limit(50);
   const out = [];
-  for (const r of reqs ?? []) {
-    const { data: rev } = await sb.from("reviews").select("*").eq("request_id", r.id).order("created_at", { ascending: false }).limit(1);
-    out.push({ ...r, computed_total: computeTotal(r.budget), review: rev?.[0] ?? null });
+  for (const g of games ?? []) {
+    const { data: rev } = await sb.from("reviews").select("*").eq("game_id", g.id).order("created_at", { ascending: false }).limit(1);
+    const { count } = await sb.from("signups").select("id", { count: "exact", head: true }).eq("game_id", g.id);
+    const e = endTime(g.start_time, g.duration_minutes);
+    out.push({ ...g, end_time: e.time, ends_next_day: e.nextDay, signups: count ?? 0, review: rev?.[0] ?? null });
   }
-  return { requests: out };
+  return { games: out };
 }
 
-async function memory(pin: string, club?: string) {
+async function memory(pin: string, hostEmail?: string) {
   checkPin(pin);
-  let q = sb.from("club_memory").select("*").order("created_at", { ascending: false }).limit(50);
-  if (club) q = q.eq("club", club);
+  let q = sb.from("host_memory").select("*").order("created_at", { ascending: false }).limit(50);
+  if (hostEmail) q = q.eq("host_email", hostEmail.trim().toLowerCase());
   const { data } = await q;
   return { memory: data ?? [] };
 }
 
-// Human checkpoint: nothing leaves the team until the advisor approves, edits, or rejects here.
-async function decide(b: { pin: string; request_id: string; decision: string; note?: string; amount?: number; announcement?: string }) {
+// Human checkpoint: nothing is posted until the moderator approves, edits, or rejects here.
+async function decide(b: { pin: string; game_id: string; decision: string; note?: string; max_players?: number; announcement?: string }) {
   checkPin(b.pin);
   if (!["approve", "edit", "reject"].includes(b.decision)) throw new HttpError("Decision must be approve, edit, or reject.");
-  const { data: r } = await sb.from("requests").select("*").eq("id", b.request_id).single();
-  if (!r) throw new HttpError("Request not found.", 404);
-  if (r.status !== "pending_advisor") throw new HttpError(`Request is ${r.status}, not waiting for the advisor.`);
+  const { data: g } = await sb.from("games").select("*").eq("id", b.game_id).single();
+  if (!g) throw new HttpError("Listing not found.", 404);
+  if (g.status !== "pending_moderator") throw new HttpError(`Listing is ${g.status}, not waiting for the moderator.`);
 
-  const total = computeTotal(r.budget);
   let posted = false;
   let announcement = "";
   let toolError = "";
   let newStatus = "rejected";
 
   if (b.decision !== "reject") {
-    const amount = b.decision === "edit" ? Number(b.amount) : total;
-    if (!(amount > 0)) throw new HttpError("Edited amount must be greater than 0.");
-    announcement = (b.announcement && b.announcement.trim()) || announcementText(r.club, r.event_name, r.event_date, amount);
+    let maxPlayers = g.max_players;
+    if (b.decision === "edit") {
+      maxPlayers = Number(b.max_players);
+      if (!Number.isInteger(maxPlayers) || maxPlayers < g.players_committed || maxPlayers > 20) {
+        throw new HttpError("Edited max players must be a whole number from the players already committed up to 20.");
+      }
+      await sb.from("games").update({ max_players: maxPlayers, fee: 0 }).eq("id", g.id);
+    }
+    announcement = (b.announcement && b.announcement.trim()) || announcementText({
+      court_name: g.court_name, court_area: g.court_area, game_date: g.game_date, start_time: g.start_time,
+      format: g.format, skill_level: g.skill_level, age_group: g.age_group, host_name: g.host_name,
+      spots: spotsOpen(maxPlayers, g.players_committed, 0),
+    });
     const result = await postToDiscord(announcement); // external tool
     posted = result.ok;
     toolError = result.error;
     newStatus = posted ? "approved" : "approved_not_posted";
-    await sb.from("club_memory").insert({
-      club: r.club,
-      note: `Approved $${amount.toFixed(2)} for "${r.event_name}" on ${r.event_date}.${b.note ? " Advisor note: " + b.note : ""}`,
-      amount,
+    await sb.from("host_memory").insert({
+      host_email: g.host_email,
+      note: `Approved game at ${g.court_name} on ${g.game_date} at ${g.start_time}.${b.note ? " Moderator note: " + b.note : ""}`,
     });
   } else {
-    await sb.from("club_memory").insert({
-      club: r.club,
-      note: `Rejected "${r.event_name}" on ${r.event_date}.${b.note ? " Reason: " + b.note : ""}`,
-      amount: 0,
+    await sb.from("host_memory").insert({
+      host_email: g.host_email,
+      note: `Rejected game at ${g.court_name} on ${g.game_date} at ${g.start_time}.${b.note ? " Reason: " + b.note : ""}`,
     });
   }
 
-  await sb.from("decisions").insert({ request_id: r.id, decision: b.decision, note: b.note ?? "", announcement, posted });
-  await sb.from("requests").update({ status: newStatus }).eq("id", r.id);
+  await sb.from("decisions").insert({ game_id: g.id, decision: b.decision, note: b.note ?? "", announcement, posted });
+  await sb.from("games").update({ status: newStatus }).eq("id", g.id);
   return { ok: true, status: newStatus, posted, tool_error: toolError, announcement };
 }
 
-// External tool: post to the club's Discord channel (a group chat service).
+// External tool: post to the community's Discord channel (a group chat service). No emails are ever posted.
 async function postToDiscord(content: string): Promise<{ ok: boolean; error: string }> {
   const url = Deno.env.get("DISCORD_WEBHOOK_URL");
   if (!url) return { ok: false, error: "Discord webhook is not configured." };
@@ -182,27 +243,26 @@ async function loadSkill(): Promise<string> {
     fetch(`${base}/SKILL.md`).then((r) => { if (!r.ok) throw new Error("Could not read SKILL.md"); return r.text(); }),
     fetch(`${base}/policy.csv`).then((r) => { if (!r.ok) throw new Error("Could not read policy.csv"); return r.text(); }),
   ]);
-  return `${skill}
-
-## policy.csv
-${policy}`;
+  return `${skill}\n\n## policy.csv\n${policy}`;
 }
 
-// T03 Review Budget: the agent step. Reads the Skill every time, plus thread and club memory.
-async function runReview(requestId: string) {
-  const { data: r } = await sb.from("requests").select("*").eq("id", requestId).single();
-  const { data: thread } = await sb.from("messages").select("role,content").eq("request_id", requestId).order("created_at");
-  const { data: mem } = await sb.from("club_memory").select("note").eq("club", r.club).order("created_at", { ascending: false }).limit(10);
+// T03 Review Listing: the agent step. Reads the Skill every time, plus thread and host memory.
+async function runReview(gameId: string) {
+  const { data: g } = await sb.from("games").select("*").eq("id", gameId).single();
+  const { data: thread } = await sb.from("messages").select("role,content").eq("game_id", gameId).order("created_at");
+  const { data: mem } = await sb.from("host_memory").select("note").eq("host_email", g.host_email).order("created_at", { ascending: false }).limit(10);
   const system = await loadSkill();
   const model = Deno.env.get("MODEL") ?? "claude-haiku-5-5";
-  const computedTotal = computeTotal(r.budget);
+  const e = endTime(g.start_time, g.duration_minutes);
 
   const prompt = buildUserPrompt({
-    request: {
-      club: r.club, event_name: r.event_name, event_date: r.event_date, description: r.description,
-      stated_total: r.stated_total, budget: r.budget,
+    listing: {
+      host_name: g.host_name, court_name: g.court_name, court_area: g.court_area, game_date: g.game_date,
+      start_time: g.start_time, duration_minutes: g.duration_minutes, format: g.format, skill_level: g.skill_level,
+      age_group: g.age_group, max_players: g.max_players, players_committed: g.players_committed, fee: g.fee,
+      description: g.description,
     },
-    computedTotal,
+    computed: { end_time: e.time, ends_next_day: e.nextDay, spots_open: spotsOpen(g.max_players, g.players_committed, 0) },
     thread: thread ?? [],
     memory: (mem ?? []).map((m) => m.note),
   });
@@ -226,15 +286,15 @@ async function runReview(requestId: string) {
     inTok = out.usage?.input_tokens ?? 0;
     outTok = out.usage?.output_tokens ?? 0;
     review = parseReview(out.content?.[0]?.text ?? "");
-  } catch (e) {
-    // If the AI step fails, the advisor still sees the request, marked for manual review.
+  } catch (err) {
+    // If the AI step fails, the moderator still sees the listing, marked for manual review.
     review = parseReview("");
-    review.flags = [{ rule: "SYSTEM", detail: `Automated review failed (${e?.message ?? e}). Manual review needed.` }];
+    review.flags = [{ rule: "SYSTEM", detail: `Automated review failed (${err?.message ?? err}). Manual review needed.` }];
   }
   const seconds = (Date.now() - started) / 1000;
 
   await sb.from("reviews").insert({
-    request_id: requestId,
+    game_id: gameId,
     recommendation: review.recommendation,
     flags: review.flags,
     reason: review.reason,
@@ -245,10 +305,10 @@ async function runReview(requestId: string) {
   });
 
   if (review.recommendation === "ask" && review.question) {
-    await sb.from("messages").insert({ request_id: requestId, role: "agent", content: review.question });
-    await sb.from("requests").update({ status: "needs_info" }).eq("id", requestId);
+    await sb.from("messages").insert({ game_id: gameId, role: "agent", content: review.question });
+    await sb.from("games").update({ status: "needs_info" }).eq("id", gameId);
     return { status: "needs_info", question: review.question };
   }
-  await sb.from("requests").update({ status: "pending_advisor" }).eq("id", requestId);
-  return { status: "pending_advisor", recommendation: review.recommendation, flags: review.flags, reason: review.reason };
+  await sb.from("games").update({ status: "pending_moderator" }).eq("id", gameId);
+  return { status: "pending_moderator", recommendation: review.recommendation, flags: review.flags, reason: review.reason };
 }

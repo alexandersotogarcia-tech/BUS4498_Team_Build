@@ -1,8 +1,12 @@
 {
-  "club": "Chess Club",
-  "event_name": "Blitz Night",
-  "description": "Members practice timed games.",
-  "budget": [
-    {"item": "Trophies", "category": "prizes", "amount": 50}
-  ]
+  "host_name": "Sam Ortiz",
+  "court_name": "Meadow Park Courts",
+  "start_time": "17:00",
+  "duration_minutes": 90,
+  "format": "half-court",
+  "skill_level": "all",
+  "age_group": "all ages",
+  "max_players": 8,
+  "players_committed": 1,
+  "description": "Open run, captains pick teams, ball provided."
 }

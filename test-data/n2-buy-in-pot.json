@@ -1,0 +1,16 @@
+{
+  "host_name": "Priya Nair",
+  "host_email": "priya.test@example.com",
+  "court_name": "Laguna Lake Park Courts",
+  "court_area": "San Luis Obispo",
+  "game_date": "2027-03-14",
+  "start_time": "14:00",
+  "duration_minutes": 90,
+  "format": "half-court",
+  "skill_level": "all",
+  "age_group": "all ages",
+  "max_players": 8,
+  "players_committed": 2,
+  "fee": 5,
+  "description": "$5 buy-in from each player and the winning team takes the pot. Teams are random, games to 11, ball provided."
+}

@@ -1,7 +1,0 @@
-rule_id,rule,limit
-R1,Funding per event may not exceed the cap,500 USD
-R2,Total approved funding per club per semester may not exceed the cap,800 USD
-R3,Allowed categories,food;supplies;venue;speaker;printing;prizes
-R4,Disallowed items,alcohol;gift cards;personal travel;cash prizes
-R5,Every request needs a one-sentence justification of how the event serves club members,required
-R6,Requests must be submitted at least 7 days before the event date,7 days
