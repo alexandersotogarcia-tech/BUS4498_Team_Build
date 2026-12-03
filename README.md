@@ -1,4 +1,6 @@
-# BUS4498 Team Build: Pickup Basketball Finder
+# BUS4498 Team Build: Pickup Basketball Finder (Cal Poly SLO)
+
+Built by Cal Poly San Luis Obispo students. Go Mustangs! This is a class project, not an official Cal Poly site, and it uses no university logos.
 
 ## Team Charter (DRAFT - team to confirm wording)
 

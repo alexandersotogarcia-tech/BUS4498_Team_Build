@@ -2,7 +2,7 @@
 // It mimics the real app with fixed rules only. There is NO AI review here; the real agent
 // (supabase/functions/agent) replaces this once config.js points at a deployed backend.
 (function () {
-  const KEY = "hoops_demo_v2";
+  const KEY = "hoops_demo_v3";
   const PIN = "hoops-moderator-demo";
   const SKILLS = ["beginner", "intermediate", "advanced", "all"];
   const ORDER = { beginner: 0, intermediate: 1, advanced: 2 };
@@ -15,7 +15,7 @@
     const mk = (o) => ({ id: uid(), host_email: "demo@example.com", fee: 0, status: "approved", players_committed: 2, created_at: Date.now(), ...o });
     const Z = window.ZIPS || {};
     const seedRows = [];
-    const cities = [["02108","Boston Common Courts"],["11201","Brooklyn Bridge Park Courts"],["10001","Chelsea Courts"],["19103","Rittenhouse Rec Courts"],["60601","Grant Park Courts"],["44113","Cleveland Lakefront Courts"],["48226","Detroit Riverfront Courts"],["46204","Indy Downtown Courts"],["53202","Milwaukee Lakeshore Courts"],["30303","Atlanta Rec Courts"],["28202","Charlotte Uptown Courts"],["33101","Miami Beach Courts"],["32801","Orlando Lake Eola Courts"],["20001","DC Shaw Rec Courts"],["80202","Denver Park Courts"],["55401","Minneapolis Rec Courts"],["73102","OKC Bricktown Courts"],["97204","Portland Waterfront Courts"],["84101","Salt Lake Rec Courts"],["94102","SF Civic Center Courts"],["90012","Downtown LA Courts"],["85004","Phoenix Rec Courts"],["95814","Sacramento Park Courts"],["75201","Dallas Arts District Courts"],["77002","Houston Rec Center"],["38103","Memphis Riverside Courts"],["70112","New Orleans Rec Courts"],["78205","San Antonio Rec Courts"],["93401","SLO Rec Courts"],["98101","Seattle Center Courts"]];
+    const cities = [["02108","Boston Common Courts"],["11201","Brooklyn Bridge Park Courts"],["10001","Chelsea Courts"],["19103","Rittenhouse Rec Courts"],["60601","Grant Park Courts"],["44113","Cleveland Lakefront Courts"],["48226","Detroit Riverfront Courts"],["46204","Indy Downtown Courts"],["53202","Milwaukee Lakeshore Courts"],["30303","Atlanta Rec Courts"],["28202","Charlotte Uptown Courts"],["33101","Miami Beach Courts"],["32801","Orlando Lake Eola Courts"],["20001","DC Shaw Rec Courts"],["80202","Denver Park Courts"],["55401","Minneapolis Rec Courts"],["73102","OKC Bricktown Courts"],["97204","Portland Waterfront Courts"],["84101","Salt Lake Rec Courts"],["94102","SF Civic Center Courts"],["90012","Downtown LA Courts"],["85004","Phoenix Rec Courts"],["95814","Sacramento Park Courts"],["75201","Dallas Arts District Courts"],["77002","Houston Rec Center"],["38103","Memphis Riverside Courts"],["70112","New Orleans Rec Courts"],["78205","San Antonio Rec Courts"],["93401","SLO Rec Courts"],["93407","Campus Mustang Courts"],["93405","Foothill Park Courts"],["93422","Atascadero Rec Courts"],["93420","Arroyo Grande Courts"],["98101","Seattle Center Courts"]];
     const times = ["08:00","09:30","12:00","17:30","18:30","19:30","20:00"], fm = ["half-court","full-court"], sk = ["all","beginner","intermediate","advanced","intermediate"], ag = ["all ages","18+"];
     cities.forEach((c, i) => [1 + (i % 6), 4 + (i % 9), 9 + (i % 5)].forEach((off, j) => {
       const full = fm[(i + j) % 2] === "full-court", mx = full ? 10 + ((i + j) % 3) * 2 : 8;
