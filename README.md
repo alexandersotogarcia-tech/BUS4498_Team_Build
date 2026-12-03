@@ -1,6 +1,6 @@
-# BUS4498 Team Build: AM·PM Hoops (pickup basketball finder) (Cal Poly SLO)
+# BUS4498 Team Build: AM·PM Hoops (Cal Poly SLO)
 
-Built by Cal Poly San Luis Obispo students. Go Mustangs! This is a class project, not an official Cal Poly site, and it uses no university logos.
+AM·PM Hoops is a pickup basketball finder built by Cal Poly San Luis Obispo students. Go Mustangs! This is a class project, not an official Cal Poly site, and it uses no university logos.
 
 ## Team Charter (DRAFT - team to confirm wording)
 
