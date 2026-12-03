@@ -228,7 +228,7 @@
 
   <section id="panel-mod" hidden>
     <label for="pin">Moderator passcode</label>
-    <input id="pin" type="password" autocomplete="off">
+    <input id="pin" type="password" autocomplete="new-password" name="mod-pass">
     <button class="primary" id="load-btn" type="button">Load listings</button>
     <button class="secondary" id="mem-btn" type="button">Show host memory</button>
     <div id="mod-msg" class="result" hidden></div>
@@ -606,6 +606,7 @@ async function loadList() {
   const out = $("mod-list"); out.innerHTML = "";
   try {
     const { games } = await api("list", { pin: $("pin").value });
+    window.__modPin = $("pin").value; // remember the PIN that worked, so autofill or edits to the box cannot break the buttons
     $("mod-msg").hidden = true;
     if (!games.length) return show($("mod-msg"), "No listings yet.");
     games.forEach((g) => {
@@ -630,7 +631,7 @@ async function loadList() {
           <button class="danger" data-d="reject">${g.status === "approved" ? "Take down" : "Reject"}</button>
           <div class="hint" style="flex-basis:100%">You can use these on any listing at any time. Approving posts an announcement (no email) to the Discord channel and makes the game appear in Find a game; a game that is already live is not announced twice. Nothing happens until you choose.</div>`;
         box.querySelectorAll("button").forEach((b) => b.addEventListener("click", async () => {
-          const body = { pin: $("pin").value, game_id: g.id, decision: b.dataset.d,
+          const body = { pin: window.__modPin || $("pin").value, game_id: g.id, decision: b.dataset.d,
             note: box.querySelector('[data-f="note"]').value, max_players: Number(box.querySelector('[data-f="max"]').value) };
           box.querySelectorAll("button").forEach((x) => (x.disabled = true));
           try {
