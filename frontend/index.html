@@ -163,7 +163,7 @@
   <button role="tab" id="tab-find" aria-selected="true">Find a game</button>
   <button role="tab" id="tab-host" aria-selected="false">Host a game</button>
   <button role="tab" id="tab-status" aria-selected="false">Listing status</button>
-  <button role="tab" id="tab-mod" aria-selected="false">Moderator</button>
+  <button role="tab" id="tab-mod" aria-selected="false" hidden>Moderator</button>
 </nav>
 <main>
   <section id="panel-find">
@@ -534,6 +534,9 @@ $("use-loc").addEventListener("click", () => {
     $("f-zip").value = best; $("f-zip").dispatchEvent(new Event("input")); $("f-radius").value = "25"; $("f-state").value = ""; findGames();
   }, () => { lab.textContent = "Location was blocked. Type your ZIP code instead."; }, { timeout: 10000 });
 });
+// The Moderator tab is hidden from the public. Moderators open the site with #moderator at the end of the link
+// (the passcode is still required, and the server checks it on every moderator action).
+if (location.hash.toLowerCase() === "#moderator") { $("tab-mod").hidden = false; $("tab-mod").click(); }
 $("near-cp").click(); // auto-load nearby games on open
 zipLabel("f-zip", "f-zip-label"); zipLabel("zip", "zip-label");
 

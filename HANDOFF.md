@@ -3,7 +3,7 @@
 
 ## How to test
 - App link: https://alexandersotogarcia-tech.github.io/BUS4498_Team_Build/frontend/
-- Test login: no login for players or hosts. For the Moderator tab, the passcode is `hoops-moderator-demo`.
+- Test login: no login for players or hosts. The Moderator tab is hidden from the public. Open the app link with `#moderator` on the end (for example `.../frontend/#moderator`) to see it, then enter the passcode (see the team's grading note).
 - To run a case: open the file named in the case from the repo's `test-data` folder, paste its text into the **Quick fill** box on the **Host a game** tab, click **Fill the form from JSON**, then click **Submit game for review**.
 - Where to see the result: the message under the Submit button shows the listing ID, status, and the agent's recommendation. The **Moderator** tab (enter the passcode, click **Load listings**) shows the full review and the approve/edit/reject buttons. **Find a game** shows approved games. **Listing status** shows a listing's status by ID.
 - Demo mode: until `frontend/config.js` points at a deployed backend, the page runs in a labeled demo mode in the browser (simple rule checks, **no AI**, no Discord, data kept on that device). Use the real backend for the final submission and demo so the AI review and Discord post are real.
