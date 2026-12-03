@@ -159,3 +159,21 @@ export function announcementText(g: {
   const where = g.court_area ? `${g.court_name} (${g.court_area})` : g.court_name;
   return `New pickup game: ${where} on ${g.game_date} at ${g.start_time}. ${g.format}, ${g.skill_level} level, ${g.age_group}. ${g.spots} spots open. Host: ${g.host_name}.`;
 }
+
+export interface MatchPick { game_id: string; reason: string }
+
+/** Parse the match agent's JSON. Only ids that were really offered survive; at most 3. */
+export function parseMatch(text: string, validIds: string[]): { picks: MatchPick[]; note: string } {
+  try {
+    const obj = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+    const picks: MatchPick[] = [];
+    for (const p of Array.isArray(obj.picks) ? obj.picks : []) {
+      const id = String(p?.game_id ?? "");
+      if (validIds.includes(id) && !picks.some((x) => x.game_id === id)) picks.push({ game_id: id, reason: String(p.reason ?? "").slice(0, 300) });
+      if (picks.length === 3) break;
+    }
+    return { picks, note: String(obj.note ?? "").slice(0, 200) };
+  } catch {
+    return { picks: [], note: "" };
+  }
+}

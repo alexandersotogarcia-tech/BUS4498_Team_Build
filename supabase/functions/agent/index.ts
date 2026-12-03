@@ -9,6 +9,7 @@ import {
   dupeKey,
   endTime,
   estimateCost,
+  parseMatch,
   parseReview,
   skillCompatible,
   SKILLS,
@@ -38,6 +39,7 @@ Deno.serve(async (req) => {
       case "status": return json(await status(body.game_id));
       case "find": return json(await find(body));
       case "join": return json(await join(body));
+      case "match": return json(await match(body));
       case "list": return json(await list(body.pin));
       case "decide": return json(await decide(body));
       case "memory": return json(await memory(body.pin, body.host_email));
@@ -185,6 +187,50 @@ async function join(b: { game_id: string; player_name: string; player_email: str
     throw error;
   }
   return { ok: true, spots_open: spotsOpen(g.max_players, g.players_committed, (count ?? 0) + 1) };
+}
+
+// Match me (agent step): the AI picks up to 3 open games for one player from a short, server-built candidate list.
+async function match(b: { request?: string; zip?: string; skill_level?: string; radius_miles?: number }) {
+  const request = String(b.request ?? "").slice(0, 400);
+  if (!request.trim()) throw new HttpError("Tell the agent what you are looking for.");
+  const { games } = await find({ zip: b.zip, radius_miles: b.radius_miles ?? 0, skill_level: b.skill_level });
+  const open = games.filter((g) => g.spots_open > 0).slice(0, 25);
+  if (!open.length) return { picks: [], note: "No open games match your ZIP, distance and skill filters yet." };
+
+  const base = Deno.env.get("SKILL_BASE_URL") ?? "";
+  const skillUrl = base.replace("/game-review", "/game-match");
+  let system = "";
+  try {
+    const [sk] = await Promise.all([fetch(`${skillUrl}/SKILL.md`).then((r) => { if (!r.ok) throw new Error("Could not read match SKILL.md"); return r.text(); })]);
+    system = sk;
+  } catch (e) {
+    return { picks: nearestPicks(open), note: "The match agent was unavailable, so these are the nearest open games." };
+  }
+  const prompt = [
+    `<player_request>${JSON.stringify(request)}</player_request>`,
+    `player: ${JSON.stringify({ skill_level: b.skill_level || null, zip: b.zip || null })}`,
+    `<candidates>${JSON.stringify(open.map((g) => ({ game_id: g.id, court: g.court_name, place: g.court_area, date: g.game_date, start_time: g.start_time, format: g.format, skill_level: g.skill_level, age_group: g.age_group, spots_open: g.spots_open, miles: g.miles })))}</candidates>`,
+    "Follow the Game Match Skill and reply with JSON only.",
+  ].join("\n");
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": Deno.env.get("ANTHROPIC_API_KEY")!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({ model: Deno.env.get("MODEL") ?? "claude-haiku-5-5", max_tokens: 600, system, messages: [{ role: "user", content: prompt }] }),
+      signal: AbortSignal.timeout(45_000),
+    });
+    if (!res.ok) throw new Error(`AI service returned ${res.status}`);
+    const out = await res.json();
+    const parsed = parseMatch(out.content?.[0]?.text ?? "", open.map((g) => g.id));
+    const picks = parsed.picks.map((p) => ({ game: open.find((g) => g.id === p.game_id)!, reason: p.reason }));
+    return { picks, note: parsed.note || (picks.length ? "" : "Nothing fit that request. Try a bigger distance or another day.") };
+  } catch {
+    return { picks: nearestPicks(open), note: "The match agent was unavailable, so these are the nearest open games." };
+  }
+}
+
+function nearestPicks(open: any[]) {
+  return [...open].sort((a, b) => (a.miles ?? 0) - (b.miles ?? 0)).slice(0, 3).map((g) => ({ game: g, reason: "Nearest open game." }));
 }
 
 async function list(pin: string) {

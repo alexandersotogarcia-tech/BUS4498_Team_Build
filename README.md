@@ -29,6 +29,7 @@ AM·PM Hoops is a pickup basketball finder built by Cal Poly San Luis Obispo stu
 | Database | `supabase/schema.sql` |
 | Agent on the server (backend) | `supabase/functions/agent/` |
 | Skill used every review | `agent/skills/game-review/` |
+| Skill used by Match me | `agent/skills/game-match/` |
 | Test cases and data | `HANDOFF.md`, `test-data/` |
 | How to deploy | `DEPLOY.md` |
 

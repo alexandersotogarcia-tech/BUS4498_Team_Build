@@ -13,6 +13,11 @@
 ## What the app does
 Hosts submit pickup game listings for a court in any US ZIP code (all 42,341 ZIP codes are in `data/zips.json`; the city and state are filled in automatically). Fixed rules check the form, an AI agent reviews the listing against the Court Rules in the Skill, and a moderator approves, edits, or rejects. Approved games are posted to the group's Discord channel and appear in **Find a game**, where players see the next 14 days of open spots in a date strip, can browse by NBA market (conference, division, nearest team city), search by ZIP code and distance (or anywhere in the US, or by state) and can join with fixed-rule checks (open spots, skill fit, no double signup).
 
+## Extra features (not counted as test cases)
+- **Match me** (top of Find a game): type what you want, for example `tonight, intermediate, close to campus`, set a ZIP such as `93407`, and click **Match me**. With the real backend the AI agent (Skill `agent/skills/game-match/`) picks up to 3 open games and explains each pick; in demo mode a simple rule matcher does it. It only recommends; you still click Join.
+- **Add to calendar:** every game has **Add to calendar (.ics)** and **Google Calendar** buttons.
+- **Live ticker** (top of page): scrolls games starting in the next 24 hours (or the next few games); click one to search its ZIP.
+
 ## Test cases
 
 ### N1 (normal): Clean Saturday 5v5, approve, post, then find and join

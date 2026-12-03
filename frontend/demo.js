@@ -2,7 +2,7 @@
 // It mimics the real app with fixed rules only. There is NO AI review here; the real agent
 // (supabase/functions/agent) replaces this once config.js points at a deployed backend.
 (function () {
-  const KEY = "hoops_demo_v3";
+  const KEY = "hoops_demo_v4";
   const PIN = "hoops-moderator-demo";
   const SKILLS = ["beginner", "intermediate", "advanced", "all"];
   const ORDER = { beginner: 0, intermediate: 1, advanced: 2 };
@@ -17,6 +17,7 @@
     const seedRows = [];
     const cities = [["02108","Boston Common Courts"],["11201","Brooklyn Bridge Park Courts"],["10001","Chelsea Courts"],["19103","Rittenhouse Rec Courts"],["60601","Grant Park Courts"],["44113","Cleveland Lakefront Courts"],["48226","Detroit Riverfront Courts"],["46204","Indy Downtown Courts"],["53202","Milwaukee Lakeshore Courts"],["30303","Atlanta Rec Courts"],["28202","Charlotte Uptown Courts"],["33101","Miami Beach Courts"],["32801","Orlando Lake Eola Courts"],["20001","DC Shaw Rec Courts"],["80202","Denver Park Courts"],["55401","Minneapolis Rec Courts"],["73102","OKC Bricktown Courts"],["97204","Portland Waterfront Courts"],["84101","Salt Lake Rec Courts"],["94102","SF Civic Center Courts"],["90012","Downtown LA Courts"],["85004","Phoenix Rec Courts"],["95814","Sacramento Park Courts"],["75201","Dallas Arts District Courts"],["77002","Houston Rec Center"],["38103","Memphis Riverside Courts"],["70112","New Orleans Rec Courts"],["78205","San Antonio Rec Courts"],["93401","SLO Rec Courts"],["93407","Campus Mustang Courts"],["93405","Foothill Park Courts"],["93422","Atascadero Rec Courts"],["93420","Arroyo Grande Courts"],["98101","Seattle Center Courts"]];
     const times = ["08:00","09:30","12:00","17:30","18:30","19:30","20:00"], fm = ["half-court","full-court"], sk = ["all","beginner","intermediate","advanced","intermediate"], ag = ["all ages","18+"];
+    [["93407","Campus Mustang Courts","21:00"],["10001","Chelsea Courts","20:30"],["90012","Downtown LA Courts","21:30"],["60601","Grant Park Courts","20:00"],["77002","Houston Rec Center","20:45"]].forEach((c, i) => seedRows.push([c[0], "Sample " + c[1] + " (tonight)", 0, c[2], "half-court", ["all","intermediate"][i % 2], "all ages", 8]));
     cities.forEach((c, i) => [1 + (i % 6), 4 + (i % 9), 9 + (i % 5)].forEach((off, j) => {
       const full = fm[(i + j) % 2] === "full-court", mx = full ? 10 + ((i + j) % 3) * 2 : 8;
       seedRows.push([c[0], "Sample " + c[1], off, times[(i * 3 + j) % times.length], fm[(i + j) % 2], sk[(i + j) % sk.length], ag[(i + j) % 2], mx]);
@@ -133,6 +134,35 @@
       }
       out.sort((a, b) => (o ? (a.miles - b.miles) : (a.game_date + a.start_time).localeCompare(b.game_date + b.start_time)));
       return { games: out.slice(0, 200) };
+    },
+    match({ request, zip, skill_level, radius_miles }) {
+      const text = String(request || "").toLowerCase().slice(0, 400);
+      if (!text.trim()) err("Tell the agent what you are looking for.");
+      const cands = handlers.find({ zip, radius_miles: radius_miles ?? 0, skill_level }).games.filter((g) => g.spots_open > 0);
+      if (!cands.length) return { picks: [], note: "No open games match your ZIP, distance and skill filters yet." };
+      const want = { skill: (text.match(/beginner|newbie|new to|intermediate|advanced|competitive/) || [])[0], day: null, part: null };
+      const today = iso(new Date()), tmr = iso(new Date(Date.now() + 86400000));
+      if (/tonight|today/.test(text)) want.day = today; else if (/tomorrow/.test(text)) want.day = tmr;
+      const weekend = /weekend|saturday|sunday/.test(text);
+      if (/morning|early/.test(text)) want.part = "morning"; else if (/afternoon/.test(text)) want.part = "afternoon"; else if (/evening|night|tonight|late/.test(text)) want.part = "evening";
+      const full = /full[- ]court/.test(text), half = /half[- ]court/.test(text), adults = /18\+|adult/.test(text), kids = /all ages|kid|family/.test(text), near = /near|close|campus|nearby/.test(text);
+      const sk = want.skill ? (/beginner|newbie|new to/.test(want.skill) ? "beginner" : /advanced|competitive/.test(want.skill) ? "advanced" : "intermediate") : (skill_level || "");
+      const scored = cands.map((g) => {
+        let sc = 0; const why = [];
+        if (sk && sk in ORDER) { if (g.skill_level === sk) { sc += 3; why.push(`${sk} level`); } else if (g.skill_level === "all") { sc += 1.5; why.push("open to all levels"); } else if (compatible(g.skill_level, sk)) { sc += 1; why.push(`one level from ${sk}`); } else sc -= 5; }
+        const hr = Number(g.start_time.slice(0, 2)), part = hr < 12 ? "morning" : hr < 17 ? "afternoon" : "evening";
+        if (want.day && g.game_date === want.day) { sc += 3; why.push(g.game_date === today ? "tonight" : "tomorrow"); }
+        const dow = new Date(g.game_date + "T12:00:00").getDay();
+        if (weekend && (dow === 0 || dow === 6)) { sc += 3; why.push("on the weekend"); }
+        if (want.part && part === want.part) { sc += 2; why.push(`${part} start (${g.start_time})`); }
+        if ((full && g.format === "full-court") || (half && g.format === "half-court")) { sc += 1; why.push(g.format); }
+        if (adults && g.age_group === "18+") { sc += 1; why.push("18+"); }
+        if (kids && g.age_group === "all ages") { sc += 1; why.push("all ages"); }
+        if (g.miles != null) { sc -= g.miles / (near ? 15 : 60); if (g.miles <= 10) why.push(`only ${g.miles} mi away`); else why.push(`${g.miles} mi away`); }
+        sc += Math.min(g.spots_open, 6) * 0.1;
+        return { g, sc, why };
+      }).filter((x) => x.sc > -4).sort((a, b) => b.sc - a.sc).slice(0, 3);
+      return { picks: scored.map((x) => ({ game: x.g, reason: "Demo matcher (no AI): " + (x.why.length ? x.why.join(", ") : "best available") + `; ${x.g.spots_open} spots open.` })), note: scored.length ? "" : "Nothing fit that request. Try a bigger distance or another day." };
     },
     join({ game_id, player_name, player_email, skill_level }) {
       const s = load(), g = s.games.find((x) => x.id === game_id);
