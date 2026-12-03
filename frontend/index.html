@@ -124,7 +124,7 @@
   <p class="note">NBA conference, division and city names are used only to organize games by location. This site is not affiliated with or endorsed by the NBA.</p>
 </main>
 <script src="config.js"></script>
-<script src="demo.js"></script>
+<script src="demo.js?v=5"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const cfg = window.APP_CONFIG;
@@ -139,7 +139,7 @@ if (DEMO_MODE) {
 }
 
 // All US ZIP codes (data/zips.json): used for the live city lookup and, in demo mode, for distances.
-const zipsReady = fetch("../data/zips.json").then((r) => r.json()).then((z) => { window.ZIPS = z; }).catch(() => { window.ZIPS = {}; });
+const zipsReady = fetch("../data/zips.json?v=5").then((r) => r.json()).then((z) => { window.ZIPS = z; }).catch(() => { window.ZIPS = {}; });
 function zipLabel(inputId, labelId) {
   $(inputId).addEventListener("input", async () => {
     await zipsReady;
