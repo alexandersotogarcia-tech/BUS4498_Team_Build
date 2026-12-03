@@ -90,7 +90,7 @@
   .note { color:#6d7690; }
   a { color:var(--accent); } code { background:#1a1f2b; padding:0 4px; }
   header p, .hint { text-shadow:none; }
-  div[style*="background:#fff8ec"] { background:#231c08 !important; color:#f3e3b0; border-bottom-color:#8a6a10 !important; }
+  .demo-banner { background:#231c08 !important; color:#f3e3b0 !important; border-bottom:1px solid #8a6a10 !important; }
 </style>
 </head>
 <body>
@@ -178,7 +178,7 @@ const cfg = window.APP_CONFIG;
 
 const DEMO_MODE = !cfg.FUNCTION_URL || cfg.FUNCTION_URL.includes("YOUR-PROJECT-REF");
 if (DEMO_MODE) {
-  const b = document.createElement("div");
+  const b = document.createElement("div"); b.className = "demo-banner";
   b.style.cssText = "background:#fff8ec;border-bottom:1px solid #f2d29b;padding:8px 24px;font-size:14px";
   b.innerHTML = "<b>Demo mode:</b> this page is running in your browser with simple rule checks and <b>no AI</b>; data stays on this device and nothing is posted to Discord. The moderator passcode is <code>hoops-moderator-demo</code>. <a href='#' id='demo-reset'>Reset demo data</a>";
   document.body.prepend(b);
