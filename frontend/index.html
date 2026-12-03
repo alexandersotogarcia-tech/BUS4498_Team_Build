@@ -490,6 +490,7 @@ async function loadTicker() {
 }
 loadTicker(); setInterval(loadTicker, 60000);
 $("near-cp").addEventListener("click", () => { $("f-zip").value = "93407"; $("f-zip").dispatchEvent(new Event("input")); $("f-radius").value = "25"; $("f-state").value = ""; findGames(); });
+$("near-cp").click(); // auto-load nearby games on open
 zipLabel("f-zip", "f-zip-label"); zipLabel("zip", "zip-label");
 
 // ---------- Host a game ----------
