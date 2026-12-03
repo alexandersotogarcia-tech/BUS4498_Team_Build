@@ -44,10 +44,15 @@
   h2.grp { font-size:17px; margin:20px 0 0; border-bottom:2px solid var(--line); padding-bottom:4px; }
   h2.conf { font-size:20px; margin:26px 0 0; color:var(--accent); } h3.div { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:14px 0 0; }
   .note { font-size:12px; color:var(--mute); margin-top:18px; }
+  #hof { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; user-select:none; background:linear-gradient(180deg,#f6f7f9 0%,#fbeee6 100%); }
+  #hof .row { white-space:nowrap; font:800 44px/1.15 Georgia,"Times New Roman",serif; letter-spacing:.04em; text-transform:uppercase; color:#d9480f; opacity:.075; transform:rotate(-6deg); margin-left:-80px; }
+  #hof .row:nth-child(even) { color:#1c2430; opacity:.06; margin-left:-260px; }
+  @media (max-width:600px) { #hof .row { font-size:30px; } }
   [hidden] { display:none !important; }
 </style>
 </head>
 <body>
+<div id="hof" aria-hidden="true"></div>
 <header>
   <h1>Pickup Basketball Finder</h1>
   <p>Find a pickup game near you, or host one. An AI agent checks every new game against the Court Rules; a moderator makes the final call before it goes live.</p>
@@ -121,7 +126,7 @@
     <div id="mod-msg" class="result" hidden></div>
     <div id="mod-list"></div>
   </section>
-  <p class="note">NBA conference, division and city names are used only to organize games by location. This site is not affiliated with or endorsed by the NBA.</p>
+  <p class="note">NBA conference, division and city names are used only to organize games by location, and the Hall of Fame names in the background are a text-only tribute. This site is not affiliated with or endorsed by the NBA or any player.</p>
 </main>
 <script src="config.js"></script>
 <script src="demo.js?v=5"></script>
@@ -175,6 +180,17 @@ tabs.forEach((t) => $("tab-" + t).addEventListener("click", () => {
     $("panel-" + x).hidden = x !== t;
   });
 }));
+
+// Background: Naismith Memorial Basketball Hall of Fame inductees as faint text (no photos or likenesses).
+(function () {
+  const names = ["Michael Jordan","Magic Johnson","Larry Bird","Kareem Abdul-Jabbar","Bill Russell","Wilt Chamberlain","Julius Erving","Kobe Bryant","Shaquille O'Neal","Tim Duncan","Allen Iverson","Hakeem Olajuwon","Oscar Robertson","Jerry West","Isiah Thomas","Charles Barkley","Karl Malone","John Stockton","Scottie Pippen","Dirk Nowitzki","Kevin Garnett","Dwyane Wade","Tony Parker","Pau Gasol","Elgin Baylor","Bob Cousy","Patrick Ewing","David Robinson","Clyde Drexler","Moses Malone","Reggie Miller","Steve Nash","Ray Allen","Paul Pierce","Chris Bosh","Manu Ginobili","George Gervin","Walt Frazier","Dominique Wilkins","Gary Payton","Dennis Rodman","Bill Walton","Nate Archibald","Willis Reed","Rick Barry"];
+  const box = document.getElementById("hof");
+  for (let r = 0; r < 14; r++) {
+    const row = document.createElement("div"); row.className = "row";
+    let t = ""; for (let i = 0; i < 12; i++) t += names[(r * 7 + i * 3) % names.length] + "  ·  ";
+    row.textContent = t; box.appendChild(row);
+  }
+})();
 
 // ---------- Find a game (fixed rules): schedule by date, or browse by NBA market ----------
 // Markets: one representative ZIP per NBA team city. Each game is placed in its nearest market.
