@@ -40,6 +40,7 @@
   .strip { display:flex; gap:6px; overflow-x:auto; padding:10px 0 4px; }
   .chip { flex:0 0 auto; display:flex; flex-direction:column; align-items:center; border:1px solid var(--line); background:#fff; border-radius:10px; padding:6px 10px; cursor:pointer; font:inherit; font-size:13px; line-height:1.25; }
   .chip span { color:var(--mute); font-size:12px; }
+  .chip.empty { opacity:.45; }
   .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; } .chip.on span { color:#ffe3d4; }
   h2.grp { font-size:17px; margin:20px 0 0; border-bottom:2px solid var(--line); padding-bottom:4px; }
   h2.conf { font-size:20px; margin:26px 0 0; color:var(--accent); } h3.div { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:14px 0 0; }
@@ -299,13 +300,18 @@ function render() {
   for (let i = 0; i < 14; i++) days.push(dayKey(new Date(today.getTime() + i * 86400000)));
   const last = days[days.length - 1];
   const spotsOn = (f) => allGames.filter(f).reduce((s, g) => s + g.spots_open, 0);
-  const chip = (label, sub, val) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (selDate === val ? " on" : ""); b.innerHTML = `<b>${esc(label)}</b><span>${esc(sub)}</span>`; b.addEventListener("click", () => { selDate = val; render(); }); strip.appendChild(b); };
+  const chip = (label, sub, val) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (selDate === val ? " on" : "") + (sub.startsWith("0 ") ? " empty" : ""); b.innerHTML = `<b>${esc(label)}</b><span>${esc(sub)}</span>`; b.addEventListener("click", () => { selDate = val; render(); }); strip.appendChild(b); };
   chip("All dates", spotsOn(() => true) + " spots", "");
   days.forEach((d) => chip(fmtDay(d), spotsOn((g) => g.game_date === d) + " spots", d));
   chip("Later", spotsOn((g) => g.game_date > last) + " spots", "later");
 
   const shown = allGames.filter((g) => !selDate || (selDate === "later" ? g.game_date > last : g.game_date === selDate));
-  if (!shown.length) return show($("find-msg"), "No open games match yet. Try another date, a bigger distance, or Anywhere in the US, or host one.", "warn");
+  if (!shown.length) {
+    const why = allGames.length
+      ? `No open games on ${selDate === "later" ? "later dates" : fmtDay(selDate)} with these filters. ${allGames.length} games are open on other days: click All dates or a day that shows spots.`
+      : "No open games match these filters. Try a bigger distance, Anywhere in the US, remove the state, or host one.";
+    return show($("find-msg"), why, "warn");
+  }
   $("find-msg").hidden = true;
   const byTime = (a, b) => (a.game_date + a.start_time).localeCompare(b.game_date + b.start_time);
   const heading = (t, sub) => { const h = document.createElement("h2"); h.className = "grp"; h.innerHTML = `${esc(t)} <span class="hint">${esc(sub)}</span>`; out.appendChild(h); };
@@ -336,7 +342,7 @@ async function findGames() {
     await zipsReady;
     const { games } = await api("find", { skill_level: $("f-skill").value,
       zip: $("f-zip").value.trim(), radius_miles: Number($("f-radius").value), state: $("f-state").value.trim() });
-    allGames = games;
+    allGames = games; selDate = "";
     render();
   } catch (e) { show($("find-msg"), e.message, "bad"); $("find-list").innerHTML = ""; $("date-strip").innerHTML = ""; }
 }
