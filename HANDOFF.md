@@ -7,7 +7,8 @@
 - Test login: no login for players or hosts. For the Moderator tab, the passcode is `hoops-moderator-demo`.
 - To run a case: open the file named in the case from the repo's `test-data` folder, paste its text into the **Quick fill** box on the **Host a game** tab, click **Fill the form from JSON**, then click **Submit game for review**.
 - Where to see the result: the message under the Submit button shows the listing ID, status, and the agent's recommendation. The **Moderator** tab (enter the passcode, click **Load listings**) shows the full review and the approve/edit/reject buttons. **Find a game** shows approved games. **Listing status** shows a listing's status by ID.
-- To reset between cases: run `supabase/reset.sql` in the Supabase SQL editor. Run the cases in order N1 to N5, then E1 to E3, without resetting in between, because N4 and E2 depend on N1.
+- Demo mode: until `frontend/config.js` points at a deployed backend, the page runs in a labeled demo mode in the browser (simple rule checks, **no AI**, no Discord, data kept on that device). Use the real backend for the final submission and demo so the AI review and Discord post are real.
+- To reset between cases: run `supabase/reset.sql` in the Supabase SQL editor (in demo mode, click **Reset demo data** at the top of the page). Run the cases in order N1 to N5, then E1 to E3, without resetting in between, because N4 and E2 depend on N1.
 
 ## What the app does
 Hosts submit pickup game listings. Fixed rules check the form, an AI agent reviews the listing against the Court Rules in the Skill, and a moderator approves, edits, or rejects. Approved games are posted to the group's Discord channel and appear in **Find a game**, where players can join with fixed-rule checks (open spots, skill fit, no double signup).

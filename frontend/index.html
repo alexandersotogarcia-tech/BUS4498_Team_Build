@@ -109,11 +109,22 @@
   </section>
 </main>
 <script src="config.js"></script>
+<script src="demo.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const cfg = window.APP_CONFIG;
 
+const DEMO_MODE = !cfg.FUNCTION_URL || cfg.FUNCTION_URL.includes("YOUR-PROJECT-REF");
+if (DEMO_MODE) {
+  const b = document.createElement("div");
+  b.style.cssText = "background:#fff8ec;border-bottom:1px solid #f2d29b;padding:8px 24px;font-size:14px";
+  b.innerHTML = "<b>Demo mode:</b> this page is running in your browser with simple rule checks and <b>no AI</b>; data stays on this device and nothing is posted to Discord. The moderator passcode is <code>hoops-moderator-demo</code>. <a href='#' id='demo-reset'>Reset demo data</a>";
+  document.body.prepend(b);
+  document.getElementById("demo-reset").addEventListener("click", (e) => { e.preventDefault(); DEMO.reset(); });
+}
+
 async function api(action, payload = {}) {
+  if (DEMO_MODE) return DEMO.handle(action, payload);
   const res = await fetch(cfg.FUNCTION_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: cfg.ANON_KEY, Authorization: "Bearer " + cfg.ANON_KEY },

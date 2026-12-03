@@ -27,7 +27,8 @@ The agent downloads `SKILL.md` and `policy.csv` from your public repo every time
 ## 4. Frontend
 1. Edit `frontend/config.js`: set `FUNCTION_URL` to `https://YOUR-PROJECT-REF.supabase.co/functions/v1/agent` and `ANON_KEY` to your project's anon (public) key.
 2. With GitHub Pages on the repo root, the page is at `https://YOUR-USER.github.io/YOUR-REPO/frontend/`.
-3. Put the final address into `HANDOFF.md` where it says `[PUBLIC LINK]`.
+3. Until you do step 1, the page runs in demo mode (no AI, no Discord). Once `config.js` has real values the demo banner disappears.
+4. Put the final address into `HANDOFF.md` where it says `[PUBLIC LINK]`.
 
 ## 5. Check it
 Run test case N1 from `HANDOFF.md`. Ask another team to follow `HANDOFF.md` before you submit.
