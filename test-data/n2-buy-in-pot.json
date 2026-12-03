@@ -1,8 +1,8 @@
 {
   "host_name": "Priya Nair",
   "host_email": "priya.test@example.com",
-  "court_name": "Laguna Lake Park Courts",
-  "court_area": "San Luis Obispo",
+  "court_name": "Chelsea Waterside Courts",
+  "zip": "10001",
   "game_date": "2027-03-14",
   "start_time": "14:00",
   "duration_minutes": 90,

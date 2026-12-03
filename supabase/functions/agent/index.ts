@@ -5,6 +5,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   announcementText,
   buildUserPrompt,
+  distanceMiles,
   dupeKey,
   endTime,
   estimateCost,
@@ -14,6 +15,7 @@ import {
   spotsOpen,
   validateListing,
   type ListingInput,
+  type ZipTable,
 } from "./logic.ts";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -56,6 +58,18 @@ function checkPin(pin: string) {
 
 const LIVE = ["approved", "approved_not_posted"];
 
+// All US ZIP codes (data/zips.json in the repo), read from the public repo and cached.
+let ZIPS: ZipTable | null = null;
+async function loadZips(): Promise<ZipTable> {
+  if (ZIPS) return ZIPS;
+  const base = Deno.env.get("SKILL_BASE_URL") ?? "";
+  const url = Deno.env.get("ZIPS_URL") ?? base.replace("/agent/skills/game-review", "/data/zips.json");
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Could not read the ZIP code table.");
+  ZIPS = await res.json();
+  return ZIPS!;
+}
+
 // T01 Collect Listing + T02 Check Completeness (fixed rules, no AI) then T03 Review Listing.
 async function submit(r: ListingInput) {
   const missing = validateListing(r);
@@ -63,6 +77,10 @@ async function submit(r: ListingInput) {
   if ((r.description ?? "").length > 1000) {
     return { ok: false, status: "incomplete", missing: ["description too long (1000 characters max)"] };
   }
+
+  const zips = await loadZips();
+  const zipRow = zips[String(r.zip).trim()];
+  if (!zipRow) return { ok: false, status: "incomplete", missing: ["zip (not a US ZIP code)"] };
 
   // Duplicate check (fixed rule).
   const email = r.host_email!.trim().toLowerCase();
@@ -75,7 +93,10 @@ async function submit(r: ListingInput) {
     host_name: r.host_name!.trim(),
     host_email: email,
     court_name: r.court_name!.trim(),
-    court_area: (r.court_area ?? "").trim(),
+    zip: String(r.zip).trim(),
+    court_area: `${zipRow[2]}, ${zipRow[3]}`,
+    lat: zipRow[0],
+    lon: zipRow[1],
     game_date: r.game_date,
     start_time: r.start_time,
     duration_minutes: Number(r.duration_minutes),
@@ -113,20 +134,36 @@ async function status(gameId: string) {
 }
 
 // Find a game (fixed rules, no AI): live games only, never shows host emails.
-async function find(b: { skill_level?: string; game_date?: string }) {
+// Optional: zip + radius_miles (nearest first), state, game_date, skill_level. radius_miles 0 or missing = nationwide.
+async function find(b: { skill_level?: string; game_date?: string; zip?: string; radius_miles?: number; state?: string }) {
   const today = new Date().toISOString().slice(0, 10);
-  let q = sb.from("games").select("id,host_name,court_name,court_area,game_date,start_time,duration_minutes,format,skill_level,age_group,max_players,players_committed,description,status")
-    .in("status", LIVE).gte("game_date", today).order("game_date").order("start_time").limit(50);
+  const zips = await loadZips();
+  let origin: [number, number] | null = null;
+  if (b.zip && String(b.zip).trim()) {
+    const z = zips[String(b.zip).trim()];
+    if (!z) throw new HttpError("That is not a US ZIP code.");
+    origin = [z[0], z[1]];
+  }
+  let q = sb.from("games").select("id,host_name,court_name,court_area,zip,lat,lon,game_date,start_time,duration_minutes,format,skill_level,age_group,max_players,players_committed,description,status")
+    .in("status", LIVE).gte("game_date", today).order("game_date").order("start_time").limit(500);
   if (b.game_date) q = q.eq("game_date", b.game_date);
   const { data: games } = await q;
+  const radius = Number(b.radius_miles) || 0;
   const out = [];
   for (const g of games ?? []) {
+    if (b.state && !String(g.court_area).endsWith(", " + b.state.toUpperCase())) continue;
+    if (b.skill_level && !skillCompatible(g.skill_level, b.skill_level)) continue;
+    let miles: number | null = null;
+    if (origin) {
+      miles = distanceMiles(origin[0], origin[1], Number(g.lat), Number(g.lon));
+      if (radius > 0 && miles > radius) continue;
+    }
     const { count } = await sb.from("signups").select("id", { count: "exact", head: true }).eq("game_id", g.id);
-    const fits = !b.skill_level || skillCompatible(g.skill_level, b.skill_level);
-    if (!fits) continue;
-    out.push({ ...g, spots_open: spotsOpen(g.max_players, g.players_committed, count ?? 0) });
+    const { lat: _a, lon: _b, ...pub } = g;
+    out.push({ ...pub, miles: miles === null ? null : Math.round(miles), spots_open: spotsOpen(g.max_players, g.players_committed, count ?? 0) });
   }
-  return { games: out };
+  if (origin) out.sort((a, b) => (a.miles ?? 0) - (b.miles ?? 0));
+  return { games: out.slice(0, 50) };
 }
 
 // Join a live game (fixed rules, no AI): live, not full, not already joined, skill fits.
@@ -257,7 +294,7 @@ async function runReview(gameId: string) {
 
   const prompt = buildUserPrompt({
     listing: {
-      host_name: g.host_name, court_name: g.court_name, court_area: g.court_area, game_date: g.game_date,
+      host_name: g.host_name, court_name: g.court_name, zip: g.zip, game_date: g.game_date,
       start_time: g.start_time, duration_minutes: g.duration_minutes, format: g.format, skill_level: g.skill_level,
       age_group: g.age_group, max_players: g.max_players, players_committed: g.players_committed, fee: g.fee,
       description: g.description,

@@ -52,6 +52,10 @@
 <main>
   <section id="panel-find">
     <div class="row">
+      <div><label for="f-zip">Your ZIP code (nearest games first)</label><input id="f-zip" inputmode="numeric" maxlength="5" placeholder="e.g. 93401"><div class="hint" id="f-zip-label"></div></div>
+      <div><label for="f-radius">Distance</label>
+        <select id="f-radius"><option value="10">Within 10 miles</option><option value="25" selected>Within 25 miles</option><option value="50">Within 50 miles</option><option value="100">Within 100 miles</option><option value="250">Within 250 miles</option><option value="0">Anywhere in the US</option></select></div>
+      <div><label for="f-state">State (optional)</label><input id="f-state" maxlength="2" placeholder="e.g. CA" style="text-transform:uppercase"></div>
       <div><label for="f-skill">Your skill level</label>
         <select id="f-skill"><option value="">Any</option><option>beginner</option><option>intermediate</option><option>advanced</option></select></div>
       <div><label for="f-date">Date (optional)</label><input id="f-date" type="date"></div>
@@ -70,7 +74,7 @@
       <div><label for="host_name">Your name</label><input id="host_name"></div>
       <div><label for="host_email">Your email (never shown publicly)</label><input id="host_email" type="email"></div>
       <div><label for="court_name">Court name</label><input id="court_name"></div>
-      <div><label for="court_area">Area or city</label><input id="court_area"></div>
+      <div><label for="zip">Court ZIP code</label><input id="zip" inputmode="numeric" maxlength="5"><div class="hint" id="zip-label"></div></div>
       <div><label for="game_date">Date</label><input id="game_date" type="date"></div>
       <div><label for="start_time">Start time</label><input id="start_time" type="time"></div>
       <div><label for="duration_minutes">Length (minutes)</label><input id="duration_minutes" type="number" min="30" max="240" value="90"></div>
@@ -123,7 +127,17 @@ if (DEMO_MODE) {
   document.getElementById("demo-reset").addEventListener("click", (e) => { e.preventDefault(); DEMO.reset(); });
 }
 
+// All US ZIP codes (data/zips.json): used for the live city lookup and, in demo mode, for distances.
+const zipsReady = fetch("../data/zips.json").then((r) => r.json()).then((z) => { window.ZIPS = z; }).catch(() => { window.ZIPS = {}; });
+function zipLabel(inputId, labelId) {
+  $(inputId).addEventListener("input", async () => {
+    await zipsReady;
+    const v = $(inputId).value.trim(), z = window.ZIPS[v];
+    $(labelId).textContent = v.length === 5 ? (z ? `${z[2]}, ${z[3]}` : "Not a US ZIP code") : "";
+  });
+}
 async function api(action, payload = {}) {
+  await zipsReady;
   if (DEMO_MODE) return DEMO.handle(action, payload);
   const res = await fetch(cfg.FUNCTION_URL, {
     method: "POST",
@@ -155,15 +169,16 @@ tabs.forEach((t) => $("tab-" + t).addEventListener("click", () => {
 async function findGames() {
   const out = $("find-list"); out.innerHTML = "";
   try {
-    const { games } = await api("find", { skill_level: $("f-skill").value, game_date: $("f-date").value });
-    if (!games.length) return show($("find-msg"), "No open games match yet. Try another date or host one.", "warn");
+    const { games } = await api("find", { skill_level: $("f-skill").value, game_date: $("f-date").value,
+      zip: $("f-zip").value.trim(), radius_miles: Number($("f-radius").value), state: $("f-state").value.trim() });
+    if (!games.length) return show($("find-msg"), "No open games match yet. Try a bigger distance or choose Anywhere in the US, or host one.", "warn");
     $("find-msg").hidden = true;
     games.forEach((g) => {
       const div = document.createElement("div");
       div.className = "req";
       div.innerHTML = `
         <h3>${esc(g.court_name)} <span class="tag">${esc(g.format)}</span> <span class="tag">${esc(g.skill_level)}</span> <span class="tag">${esc(g.age_group)}</span></h3>
-        <div class="hint">${esc(g.court_area)} · ${esc(g.game_date)} at ${esc(g.start_time)} · ${esc(g.duration_minutes)} min · host ${esc(g.host_name)}</div>
+        <div class="hint">${esc(g.court_area)} ${esc(g.zip)}${g.miles != null ? ` (${g.miles} mi away)` : ""} · ${esc(g.game_date)} at ${esc(g.start_time)} · ${esc(g.duration_minutes)} min · host ${esc(g.host_name)}</div>
         <p>${esc(g.description)}</p>
         <p><b>${g.spots_open}</b> of ${g.max_players} spots open</p>`;
       if (g.spots_open > 0) {
@@ -188,9 +203,10 @@ async function findGames() {
   } catch (e) { show($("find-msg"), e.message, "bad"); }
 }
 $("find-btn").addEventListener("click", findGames);
+zipLabel("f-zip", "f-zip-label"); zipLabel("zip", "zip-label");
 
 // ---------- Host a game ----------
-const FIELDS = ["host_name","host_email","court_name","court_area","game_date","start_time","duration_minutes","format","skill_level","age_group","max_players","players_committed","fee","description"];
+const FIELDS = ["host_name","host_email","court_name","zip","game_date","start_time","duration_minutes","format","skill_level","age_group","max_players","players_committed","fee","description"];
 $("quick-fill").addEventListener("click", () => {
   try {
     const r = JSON.parse($("quick").value);
@@ -264,7 +280,7 @@ async function loadList() {
       const flags = (rv?.flags || []).map((f) => `<li><b>${esc(f.rule)}</b>: ${esc(f.detail)}</li>`).join("");
       div.innerHTML = `
         <h3>${esc(g.court_name)} <span class="tag">${esc(g.status)}</span></h3>
-        <div class="hint">${esc(g.game_date)} ${esc(g.start_time)}-${esc(g.end_time)}${g.ends_next_day ? " (next day)" : ""} · ${esc(g.format)} · ${esc(g.skill_level)} · ${esc(g.age_group)} · host ${esc(g.host_name)} (${esc(g.host_email)}) · ID ${esc(g.id)}</div>
+        <div class="hint">${esc(g.court_area)} ${esc(g.zip)} · ${esc(g.game_date)} ${esc(g.start_time)}-${esc(g.end_time)}${g.ends_next_day ? " (next day)" : ""} · ${esc(g.format)} · ${esc(g.skill_level)} · ${esc(g.age_group)} · host ${esc(g.host_name)} (${esc(g.host_email)}) · ID ${esc(g.id)}</div>
         <p>Players: ${g.players_committed} in, max ${g.max_players}, signups ${g.signups} · Fee: $${Number(g.fee).toFixed(2)}</p>
         <p>${esc(g.description)}</p>
         ${rv ? `<p><b>Agent recommends:</b> ${esc(rv.recommendation)}<br>${esc(rv.reason)}<br><span class="hint">${esc(rv.model)} · ${Number(rv.seconds).toFixed(1)} s · $${Number(rv.cost_usd).toFixed(4)}</span></p><ul class="flags">${flags}</ul>` : ""}`;

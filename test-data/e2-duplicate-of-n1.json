@@ -2,7 +2,7 @@
   "host_name": "Marcus Lee",
   "host_email": "marcus.test@example.com",
   "court_name": "Meadow Park Courts",
-  "court_area": "San Luis Obispo",
+  "zip": "93401",
   "game_date": "2027-03-13",
   "start_time": "10:00",
   "duration_minutes": 120,

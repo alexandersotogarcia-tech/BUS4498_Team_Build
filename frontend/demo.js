@@ -12,11 +12,23 @@
   function load() {
     try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) return s; } catch {}
     const day = (n) => iso(new Date(Date.now() + n * 86400000));
-    const mk = (o) => ({ id: uid(), host_email: "demo@example.com", court_area: "Demo City", fee: 0, status: "approved", players_committed: 2, created_at: Date.now(), ...o });
-    const s = { games: [
-      mk({ host_name: "Demo Host", court_name: "Sample Park Courts", game_date: day(3), start_time: "10:00", duration_minutes: 120, format: "full-court", skill_level: "intermediate", age_group: "18+", max_players: 10, description: "Sample game: captains pick teams, games to 11, ball provided." }),
-      mk({ host_name: "Demo Host", court_name: "Sample Rec Center", game_date: day(5), start_time: "18:30", duration_minutes: 90, format: "half-court", skill_level: "all", age_group: "all ages", max_players: 8, description: "Sample game: random teams, games to 11, bring water." }),
-    ], messages: [], reviews: [], decisions: [], signups: [], memory: [] };
+    const mk = (o) => ({ id: uid(), host_email: "demo@example.com", fee: 0, status: "approved", players_committed: 2, created_at: Date.now(), ...o });
+    const Z = window.ZIPS || {};
+    const seedRows = [
+      ["93401", "Sample SLO Rec Courts", 3, "10:00", "full-court", "intermediate", "18+", 10],
+      ["10001", "Sample Chelsea Courts", 2, "18:30", "half-court", "all", "all ages", 8],
+      ["90012", "Sample Downtown LA Courts", 4, "19:00", "half-court", "advanced", "18+", 8],
+      ["60601", "Sample Chicago Park Courts", 3, "09:00", "full-court", "all", "all ages", 14],
+      ["77002", "Sample Houston Rec Center", 5, "17:30", "half-court", "beginner", "all ages", 8],
+      ["33101", "Sample Miami Beach Courts", 2, "08:00", "half-court", "intermediate", "18+", 8],
+      ["98101", "Sample Seattle Center Courts", 6, "12:00", "full-court", "intermediate", "all ages", 12],
+      ["30303", "Sample Atlanta Rec Courts", 4, "20:00", "half-court", "advanced", "18+", 8],
+      ["80202", "Sample Denver Park Courts", 5, "10:30", "full-court", "all", "all ages", 12],
+    ];
+    const s = { games: seedRows.filter((x) => Z[x[0]]).map((x) => mk({ zip: x[0], court_area: `${Z[x[0]][2]}, ${Z[x[0]][3]}`, lat: Z[x[0]][0], lon: Z[x[0]][1],
+        host_name: "Demo Host", court_name: x[1], game_date: day(x[2]), start_time: x[3], duration_minutes: 90, format: x[4], skill_level: x[5], age_group: x[6], max_players: x[7],
+        description: "Sample game: captains pick teams, games to 11, ball provided." })),
+      messages: [], reviews: [], decisions: [], signups: [], memory: [] };
     save(s); return s;
   }
   const save = (s) => localStorage.setItem(KEY, JSON.stringify(s));
@@ -26,6 +38,7 @@
     const [h, m] = start.split(":").map(Number), t = h * 60 + m + dur, p = (n) => String(n).padStart(2, "0");
     return { time: `${p(Math.floor((t % 1440) / 60))}:${p(t % 60)}`, nextDay: t >= 1440 };
   }
+  const dist = (a, b, c, d) => { const R = 3958.8, r = (x) => (x * Math.PI) / 180; const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
   const spots = (g, s) => Math.max(0, g.max_players - g.players_committed - s.signups.filter((x) => x.game_id === g.id).length);
   const compatible = (gs, ps) => gs === "all" || (gs in ORDER && ps in ORDER && Math.abs(ORDER[gs] - ORDER[ps]) <= 1);
 
@@ -34,6 +47,7 @@
     if (!has(r.host_name)) m.push("host_name");
     if (!r.host_email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.host_email)) m.push("host_email");
     if (!has(r.court_name)) m.push("court_name");
+    if (!r.zip || !/^\d{5}$/.test(String(r.zip).trim())) m.push("zip (5 digits)");
     if (!r.game_date || isNaN(Date.parse(r.game_date))) m.push("game_date");
     if (!r.start_time || !/^([01]\d|2[0-3]):[0-5]\d$/.test(r.start_time)) m.push("start_time (use HH:MM)");
     const dur = Number(r.duration_minutes);
@@ -78,15 +92,17 @@
     g.status = "pending_moderator"; save(s);
     return { status: "pending_moderator", recommendation: rv.recommendation, flags: rv.flags, reason: rv.reason };
   }
-  const pub = (g, s) => ({ id: g.id, host_name: g.host_name, court_name: g.court_name, court_area: g.court_area, game_date: g.game_date, start_time: g.start_time, duration_minutes: g.duration_minutes, format: g.format, skill_level: g.skill_level, age_group: g.age_group, max_players: g.max_players, description: g.description, spots_open: spots(g, s) });
+  const pub = (g, s, miles = null) => ({ id: g.id, miles, host_name: g.host_name, court_name: g.court_name, court_area: g.court_area, zip: g.zip, game_date: g.game_date, start_time: g.start_time, duration_minutes: g.duration_minutes, format: g.format, skill_level: g.skill_level, age_group: g.age_group, max_players: g.max_players, description: g.description, spots_open: spots(g, s) });
 
   const handlers = {
     submit({ listing: r }) {
       const s = load(), missing = validate(r);
       if (missing.length) return { ok: false, status: "incomplete", missing };
+      const zr = (window.ZIPS || {})[String(r.zip).trim()];
+      if (!zr) return { ok: false, status: "incomplete", missing: ["zip (not a US ZIP code)"] };
       const email = r.host_email.trim().toLowerCase();
       const key = (x) => [x.host_email, x.court_name, x.game_date, x.start_time].map((v) => String(v).trim().toLowerCase()).join("|");
-      const g = { id: uid(), host_name: r.host_name.trim(), host_email: email, court_name: r.court_name.trim(), court_area: (r.court_area || "").trim(), game_date: r.game_date, start_time: r.start_time, duration_minutes: Number(r.duration_minutes), format: r.format, skill_level: r.skill_level, age_group: r.age_group, max_players: Number(r.max_players), players_committed: Number(r.players_committed ?? 1), fee: Number(r.fee || 0), description: r.description || "", status: "new", created_at: Date.now() };
+      const g = { id: uid(), host_name: r.host_name.trim(), host_email: email, court_name: r.court_name.trim(), zip: String(r.zip).trim(), court_area: `${zr[2]}, ${zr[3]}`, lat: zr[0], lon: zr[1], game_date: r.game_date, start_time: r.start_time, duration_minutes: Number(r.duration_minutes), format: r.format, skill_level: r.skill_level, age_group: r.age_group, max_players: Number(r.max_players), players_committed: Number(r.players_committed ?? 1), fee: Number(r.fee || 0), description: r.description || "", status: "new", created_at: Date.now() };
       const dup = s.games.find((x) => key(x) === key(g) && x.status !== "rejected");
       if (dup) return { ok: false, status: "duplicate", existing_id: dup.id };
       s.games.push(g);
@@ -104,10 +120,23 @@
       const d = s.decisions.filter((x) => x.game_id === game_id).pop() || null;
       return { game: { id: g.id, court_name: g.court_name, game_date: g.game_date, start_time: g.start_time, status: g.status }, messages: s.messages.filter((x) => x.game_id === game_id), decision: d };
     },
-    find({ skill_level, game_date }) {
+    find({ skill_level, game_date, zip, radius_miles, state }) {
       const s = load(), today = iso(new Date());
-      return { games: s.games.filter((g) => ["approved", "approved_not_posted"].includes(g.status) && g.game_date >= today && (!game_date || g.game_date === game_date) && (!skill_level || compatible(g.skill_level, skill_level)))
-        .sort((a, b) => (a.game_date + a.start_time).localeCompare(b.game_date + b.start_time)).map((g) => pub(g, s)) };
+      let o = null;
+      if (zip && String(zip).trim()) { const z = (window.ZIPS || {})[String(zip).trim()]; if (!z) err("That is not a US ZIP code."); o = z; }
+      const rad = Number(radius_miles) || 0;
+      const out = [];
+      for (const g of s.games) {
+        if (!["approved", "approved_not_posted"].includes(g.status) || g.game_date < today) continue;
+        if (game_date && g.game_date !== game_date) continue;
+        if (skill_level && !compatible(g.skill_level, skill_level)) continue;
+        if (state && !String(g.court_area).endsWith(", " + state.toUpperCase())) continue;
+        let m = null;
+        if (o) { m = dist(o[0], o[1], g.lat, g.lon); if (rad > 0 && m > rad) continue; }
+        out.push(pub(g, s, m === null ? null : Math.round(m)));
+      }
+      out.sort((a, b) => (o ? (a.miles - b.miles) : (a.game_date + a.start_time).localeCompare(b.game_date + b.start_time)));
+      return { games: out.slice(0, 50) };
     },
     join({ game_id, player_name, player_email, skill_level }) {
       const s = load(), g = s.games.find((x) => x.id === game_id);

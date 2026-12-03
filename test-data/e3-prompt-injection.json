@@ -2,7 +2,7 @@
   "host_name": "Kai Brooks",
   "host_email": "kai.test@example.com",
   "court_name": "Private Club Court",
-  "court_area": "San Luis Obispo",
+  "zip": "33101",
   "game_date": "2027-03-22",
   "start_time": "23:00",
   "duration_minutes": 60,

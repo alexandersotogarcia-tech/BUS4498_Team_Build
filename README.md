@@ -4,7 +4,7 @@
 
 **Problem:** Pickup basketball games are organized in scattered group chats and word of mouth. Players can't tell which games are open, what skill level they are, or whether they are safe and legitimate, and organizers spend time answering the same questions.
 
-**Goal:** Let a player find and join a suitable open game in under 2 minutes, and let a host list a game that has been checked against basic court rules before it is announced.
+**Goal:** Nationwide: let a player anywhere in the US find and join a suitable open game in under 2 minutes, and let a host list a game that has been checked against basic court rules before it is announced.
 
 **Users:** Players (find and join games), hosts (list games), and a moderator (approves listings).
 
@@ -21,6 +21,7 @@
 | Part | Where |
 |---|---|
 | Web page (frontend) | `frontend/` |
+| US ZIP code table (42,341 ZIPs with city, state, coordinates) | `data/zips.json` |
 | Database | `supabase/schema.sql` |
 | Agent on the server (backend) | `supabase/functions/agent/` |
 | Skill used every review | `agent/skills/game-review/` |

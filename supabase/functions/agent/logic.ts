@@ -10,7 +10,7 @@ export interface ListingInput {
   host_name?: string;
   host_email?: string;
   court_name?: string;
-  court_area?: string;
+  zip?: string;
   game_date?: string;
   start_time?: string;
   duration_minutes?: number | string;
@@ -34,6 +34,7 @@ export function validateListing(r: ListingInput, today = new Date()): string[] {
   if (!has(r.host_name)) m.push("host_name");
   if (!r.host_email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.host_email)) m.push("host_email");
   if (!has(r.court_name)) m.push("court_name");
+  if (!r.zip || !/^\d{5}$/.test(String(r.zip).trim())) m.push("zip (5 digits)");
   if (!r.game_date || Number.isNaN(Date.parse(r.game_date))) m.push("game_date");
   if (!r.start_time || !/^([01]\d|2[0-3]):[0-5]\d$/.test(r.start_time)) m.push("start_time (use HH:MM)");
   const dur = Number(r.duration_minutes);
@@ -67,6 +68,15 @@ export function endTime(start: string, durationMinutes: number): { time: string;
 
 export function spotsOpen(maxPlayers: number, committed: number, signups = 0): number {
   return Math.max(0, maxPlayers - committed - signups);
+}
+
+export type ZipTable = Record<string, [number, number, string, string]>; // zip -> [lat, lon, city, state]
+
+/** Distance in miles between two lat/lon points (haversine). */
+export function distanceMiles(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 3958.8, rad = (d: number) => (d * Math.PI) / 180;
+  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
 }
 
 export function dupeKey(email: string, court: string, date: string, time: string): string {

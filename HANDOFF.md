@@ -11,15 +11,15 @@
 - To reset between cases: run `supabase/reset.sql` in the Supabase SQL editor (in demo mode, click **Reset demo data** at the top of the page). Run the cases in order N1 to N5, then E1 to E3, without resetting in between, because N4 and E2 depend on N1.
 
 ## What the app does
-Hosts submit pickup game listings. Fixed rules check the form, an AI agent reviews the listing against the Court Rules in the Skill, and a moderator approves, edits, or rejects. Approved games are posted to the group's Discord channel and appear in **Find a game**, where players can join with fixed-rule checks (open spots, skill fit, no double signup).
+Hosts submit pickup game listings for a court in any US ZIP code (all 42,341 ZIP codes are in `data/zips.json`; the city and state are filled in automatically). Fixed rules check the form, an AI agent reviews the listing against the Court Rules in the Skill, and a moderator approves, edits, or rejects. Approved games are posted to the group's Discord channel and appear in **Find a game**, where players search by ZIP code and distance (or anywhere in the US, or by state) and can join with fixed-rule checks (open spots, skill fit, no double signup).
 
 ## Test cases
 
 ### N1 (normal): Clean Saturday 5v5, approve, post, then find and join
 - Shows: external tool (Discord post), Skill, human checkpoint, memory saved for later, fixed-rule Find and Join
 - Input: `test-data/n1-saturday-5v5.json`
-- Steps: Submit the listing. Open the Moderator tab, enter the passcode, click Load listings, and click **Approve and post** on the Meadow Park Courts listing. Then open **Find a game**, click Find games, and join it as "Test Player", `player@example.com`, intermediate.
-- Expected result: After submitting, the status is "waiting for the moderator" with recommendation `approve` and no flags. Nothing is posted until the moderator clicks Approve. After Approve, the status is `approved` and an announcement (no email address) appears in the Discord channel. The game shows in Find a game with 7 of 10 spots open, and after joining it shows 6.
+- Steps: Submit the listing. Open the Moderator tab, enter the passcode, click Load listings, and click **Approve and post** on the Meadow Park Courts listing. Then open **Find a game**, enter ZIP `93405` (San Luis Obispo, CA), keep "Within 25 miles", click Find games, and join it as "Test Player", `player@example.com`, intermediate. Also try choosing "Anywhere in the US" with ZIP `10001` and see the game listed with its distance.
+- Expected result: After submitting, the status is "waiting for the moderator" with recommendation `approve` and no flags. Nothing is posted until the moderator clicks Approve. After Approve, the status is `approved` and an announcement (no email address) appears in the Discord channel. The game shows in Find a game (a few miles from ZIP 93405) with 7 of 10 spots open, and after joining it shows 6.
 
 ### N2 (normal): Buy-in and winner-takes-the-pot
 - Shows: Skill (policy rule R4), human checkpoint (edit)

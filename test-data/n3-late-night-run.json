@@ -1,8 +1,8 @@
 {
   "host_name": "Diego Ramos",
   "host_email": "diego.test@example.com",
-  "court_name": "Santa Rosa Park Courts",
-  "court_area": "San Luis Obispo",
+  "court_name": "Grant Park Courts",
+  "zip": "60601",
   "game_date": "2027-03-19",
   "start_time": "21:00",
   "duration_minutes": 120,

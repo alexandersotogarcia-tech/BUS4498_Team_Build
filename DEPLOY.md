@@ -22,6 +22,8 @@ supabase secrets set SKILL_BASE_URL=https://raw.githubusercontent.com/YOUR-USER/
 supabase functions deploy agent --no-verify-jwt
 ```
 
+The backend also reads the US ZIP code table from `data/zips.json` in the same repo (the address is derived from `SKILL_BASE_URL`, so there is nothing extra to set).
+
 The agent downloads `SKILL.md` and `policy.csv` from your public repo every time it reviews a listing, so a change to the Skill takes effect after you commit it.
 
 ## 4. Frontend

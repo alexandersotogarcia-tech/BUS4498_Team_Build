@@ -8,7 +8,7 @@ description: Review one pickup basketball game listing against the Court Rules a
 Follow these steps in order every time you review a listing.
 
 ## Inputs you receive
-- `listing`: host name, venue (court name and area), date, start time, duration, format (half-court or full-court), skill level, age group, max players, players already committed, fee, and a description.
+- `listing`: host name, venue (court name and 5-digit US ZIP code; the ZIP is validated by the server), date, start time, duration, format (half-court or full-court), skill level, age group, max players, players already committed, fee, and a description.
 - `computed`: facts calculated by the server (trust these, not the listing): `end_time`, `ends_next_day`, and `spots_open`.
 - `thread`: earlier questions you asked and replies from the host for this listing.
 - `host_memory`: short notes about this host's past decisions, including approved games and their dates.
