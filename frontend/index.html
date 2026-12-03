@@ -45,9 +45,8 @@
   h2.conf { font-size:20px; margin:26px 0 0; color:var(--accent); } h3.div { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:14px 0 0; }
   .note { font-size:12px; color:var(--mute); margin-top:18px; }
   #hof { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; user-select:none; background:linear-gradient(180deg,#f6f7f9 0%,#fbeee6 100%); }
-  #hof .row { white-space:nowrap; font:800 44px/1.15 Georgia,"Times New Roman",serif; letter-spacing:.04em; text-transform:uppercase; color:#d9480f; opacity:.075; transform:rotate(-6deg); margin-left:-80px; }
-  #hof .row:nth-child(even) { color:#1c2430; opacity:.06; margin-left:-260px; }
-  @media (max-width:600px) { #hof .row { font-size:30px; } }
+  #hof .row { display:flex; align-items:flex-end; gap:56px; white-space:nowrap; height:150px; margin:24px 0 0 -40px; color:#1c2430; opacity:.07; }
+  #hof .row:nth-child(even) { color:#d9480f; margin-left:-150px; opacity:.09; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -126,7 +125,7 @@
     <div id="mod-msg" class="result" hidden></div>
     <div id="mod-list"></div>
   </section>
-  <p class="note">NBA conference, division and city names are used only to organize games by location, and the Hall of Fame names in the background are a text-only tribute. This site is not affiliated with or endorsed by the NBA or any player.</p>
+  <p class="note">NBA conference, division and city names are used only to organize games by location, and the background art is original illustration of generic players. This site is not affiliated with or endorsed by the NBA or any player.</p>
 </main>
 <script src="config.js"></script>
 <script src="demo.js?v=5"></script>
@@ -181,14 +180,27 @@ tabs.forEach((t) => $("tab-" + t).addEventListener("click", () => {
   });
 }));
 
-// Background: Naismith Memorial Basketball Hall of Fame inductees as faint text (no photos or likenesses).
+// Background: original basketball silhouettes drawn in SVG (generic players, no real people).
 (function () {
-  const names = ["Michael Jordan","Magic Johnson","Larry Bird","Kareem Abdul-Jabbar","Bill Russell","Wilt Chamberlain","Julius Erving","Kobe Bryant","Shaquille O'Neal","Tim Duncan","Allen Iverson","Hakeem Olajuwon","Oscar Robertson","Jerry West","Isiah Thomas","Charles Barkley","Karl Malone","John Stockton","Scottie Pippen","Dirk Nowitzki","Kevin Garnett","Dwyane Wade","Tony Parker","Pau Gasol","Elgin Baylor","Bob Cousy","Patrick Ewing","David Robinson","Clyde Drexler","Moses Malone","Reggie Miller","Steve Nash","Ray Allen","Paul Pierce","Chris Bosh","Manu Ginobili","George Gervin","Walt Frazier","Dominique Wilkins","Gary Payton","Dennis Rodman","Bill Walton","Nate Archibald","Willis Reed","Rick Barry"];
+  const limb = (pts) => `<polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const head = (x, y) => `<circle cx="${x}" cy="${y}" r="10" fill="currentColor"/>`;
+  const ball = (x, y) => `<circle cx="${x}" cy="${y}" r="9" fill="#d9480f"/><path d="M${x - 9} ${y}h18M${x} ${y - 9}v18" stroke="#fff" stroke-width="1.2" opacity=".7"/>`;
+  const poses = [
+    // shooter
+    `${head(50, 22)}${limb("50,34 48,70")}${limb("48,70 40,100 38,130")}${limb("48,70 58,98 64,130")}${limb("50,38 60,26 58,10")}${limb("50,38 40,30 46,16")}${ball(58, 2)}`,
+    // dribbler
+    `${head(44, 24)}${limb("46,36 54,72")}${limb("54,72 40,100 30,128")}${limb("54,72 68,98 78,128")}${limb("48,42 40,80 32,108")}${limb("48,42 64,56 70,74")}${ball(30, 120)}`,
+    // dunker
+    `${head(44, 34)}${limb("46,46 62,74")}${limb("62,74 76,94 68,116")}${limb("62,74 54,100 44,120")}${limb("46,48 66,28 80,12")}${limb("46,48 34,62 30,80")}${ball(86, 8)}<path d="M78 2h30" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>`,
+    // defender, arms wide
+    `${head(50, 24)}${limb("50,36 50,72")}${limb("50,72 36,100 30,130")}${limb("50,72 64,100 70,130")}${limb("50,42 28,34 14,48")}${limb("50,42 72,34 86,48")}`,
+  ];
+  const svg = (i, flip) => `<svg viewBox="0 0 110 140" width="${110 * (0.9 + (i % 3) * 0.15)}" style="${flip ? "transform:scaleX(-1);" : ""}">${poses[i % poses.length]}</svg>`;
   const box = document.getElementById("hof");
-  for (let r = 0; r < 14; r++) {
+  for (let r = 0; r < 7; r++) {
     const row = document.createElement("div"); row.className = "row";
-    let t = ""; for (let i = 0; i < 12; i++) t += names[(r * 7 + i * 3) % names.length] + "  ·  ";
-    row.textContent = t; box.appendChild(row);
+    let t = ""; for (let i = 0; i < 14; i++) t += svg(r * 3 + i * 5, (r + i) % 2);
+    row.innerHTML = t; box.appendChild(row);
   }
 })();
 
