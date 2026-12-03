@@ -1,4 +1,4 @@
-# Deploying the Pickup Basketball Finder
+# Deploying the AM·PM Hoops (pickup basketball finder)
 
 You need free accounts at GitHub, Supabase, Anthropic (for an API key), and Discord. Never paste a key or password into the repo.
 

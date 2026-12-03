@@ -1,4 +1,4 @@
--- Pickup Basketball Finder: database schema.
+-- AM·PM Hoops (pickup basketball finder): database schema.
 -- Run once in the Supabase SQL editor. All access goes through the edge function
 -- (service role), so row level security is on with no public policies.
 

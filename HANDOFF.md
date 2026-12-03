@@ -1,4 +1,4 @@
-# Handoff: Pickup Basketball Finder
+# Handoff: AM·PM Hoops (pickup basketball finder)
 
 > Before submitting: replace `[PUBLIC LINK]` below with your deployed app address (see DEPLOY.md).
 

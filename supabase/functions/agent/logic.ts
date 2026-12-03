@@ -1,4 +1,4 @@
-// Pure logic for the Pickup Basketball Finder (no network, no database).
+// Pure logic for the AM·PM Hoops (no network, no database).
 // These are the fixed-rule tasks; the judgment call is made by the AI in index.ts.
 
 export const FORMATS = ["half-court", "full-court"];

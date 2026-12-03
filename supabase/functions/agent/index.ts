@@ -1,4 +1,4 @@
-// Pickup Basketball Finder: backend (Supabase Edge Function, Deno).
+// AM·PM Hoops: backend (Supabase Edge Function, Deno).
 // Secrets (set in Supabase Secrets, never in the repo):
 //   ANTHROPIC_API_KEY, MODERATOR_PIN, DISCORD_WEBHOOK_URL (optional), SKILL_BASE_URL, MODEL (optional)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
