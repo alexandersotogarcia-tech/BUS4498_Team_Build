@@ -137,7 +137,7 @@
     },
     match({ request, zip, skill_level, radius_miles }) {
       const text = String(request || "").toLowerCase().slice(0, 400);
-      if (!text.trim()) err("Tell the agent what you are looking for.");
+      if (!text.trim()) err("Tell us what you are looking for.");
       const cands = handlers.find({ zip, radius_miles: radius_miles ?? 0, skill_level }).games.filter((g) => g.spots_open > 0);
       if (!cands.length) return { picks: [], note: "No open games match your ZIP, distance and skill filters yet." };
       const want = { skill: (text.match(/beginner|newbie|new to|intermediate|advanced|competitive/) || [])[0], day: null, part: null };

@@ -192,7 +192,7 @@ async function join(b: { game_id: string; player_name: string; player_email: str
 // Match me (agent step): the AI picks up to 3 open games for one player from a short, server-built candidate list.
 async function match(b: { request?: string; zip?: string; skill_level?: string; radius_miles?: number }) {
   const request = String(b.request ?? "").slice(0, 400);
-  if (!request.trim()) throw new HttpError("Tell the agent what you are looking for.");
+  if (!request.trim()) throw new HttpError("Tell us what you are looking for.");
   const { games } = await find({ zip: b.zip, radius_miles: b.radius_miles ?? 0, skill_level: b.skill_level });
   const open = games.filter((g) => g.spots_open > 0).slice(0, 25);
   if (!open.length) return { picks: [], note: "No open games match your ZIP, distance and skill filters yet." };
@@ -204,7 +204,7 @@ async function match(b: { request?: string; zip?: string; skill_level?: string; 
     const [sk] = await Promise.all([fetch(`${skillUrl}/SKILL.md`).then((r) => { if (!r.ok) throw new Error("Could not read match SKILL.md"); return r.text(); })]);
     system = sk;
   } catch (e) {
-    return { picks: nearestPicks(open), note: "The match agent was unavailable, so these are the nearest open games." };
+    return { picks: nearestPicks(open), note: "Smart matching is unavailable right now, so these are the nearest open games." };
   }
   const prompt = [
     `<player_request>${JSON.stringify(request)}</player_request>`,
@@ -225,7 +225,7 @@ async function match(b: { request?: string; zip?: string; skill_level?: string; 
     const picks = parsed.picks.map((p) => ({ game: open.find((g) => g.id === p.game_id)!, reason: p.reason }));
     return { picks, note: parsed.note || (picks.length ? "" : "Nothing fit that request. Try a bigger distance or another day.") };
   } catch {
-    return { picks: nearestPicks(open), note: "The match agent was unavailable, so these are the nearest open games." };
+    return { picks: nearestPicks(open), note: "Smart matching is unavailable right now, so these are the nearest open games." };
   }
 }
 
