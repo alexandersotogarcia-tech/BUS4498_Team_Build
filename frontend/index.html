@@ -35,6 +35,15 @@
   .flags li { margin:2px 0; }
   .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; }
   .actions input { width:140px; }
+  .views { margin-top:14px; display:flex; gap:8px; flex-wrap:wrap; }
+  .views button[aria-pressed="true"] { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .strip { display:flex; gap:6px; overflow-x:auto; padding:10px 0 4px; }
+  .chip { flex:0 0 auto; display:flex; flex-direction:column; align-items:center; border:1px solid var(--line); background:#fff; border-radius:10px; padding:6px 10px; cursor:pointer; font:inherit; font-size:13px; line-height:1.25; }
+  .chip span { color:var(--mute); font-size:12px; }
+  .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; } .chip.on span { color:#ffe3d4; }
+  h2.grp { font-size:17px; margin:20px 0 0; border-bottom:2px solid var(--line); padding-bottom:4px; }
+  h2.conf { font-size:20px; margin:26px 0 0; color:var(--accent); } h3.div { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:14px 0 0; }
+  .note { font-size:12px; color:var(--mute); margin-top:18px; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -58,9 +67,10 @@
       <div><label for="f-state">State (optional)</label><input id="f-state" maxlength="2" placeholder="e.g. CA" style="text-transform:uppercase"></div>
       <div><label for="f-skill">Your skill level</label>
         <select id="f-skill"><option value="">Any</option><option>beginner</option><option>intermediate</option><option>advanced</option></select></div>
-      <div><label for="f-date">Date (optional)</label><input id="f-date" type="date"></div>
     </div>
     <button class="primary" id="find-btn" type="button">Find games</button>
+    <div class="views"><button class="secondary" data-view="schedule" aria-pressed="true" type="button">Schedule by date</button> <button class="secondary" data-view="market" aria-pressed="false" type="button">Browse by NBA market</button></div>
+    <div id="date-strip" class="strip"></div>
     <div id="find-msg" class="result" hidden></div>
     <div id="find-list"></div>
   </section>
@@ -111,6 +121,7 @@
     <div id="mod-msg" class="result" hidden></div>
     <div id="mod-list"></div>
   </section>
+  <p class="note">NBA conference, division and city names are used only to organize games by location. This site is not affiliated with or endorsed by the NBA.</p>
 </main>
 <script src="config.js"></script>
 <script src="demo.js"></script>
@@ -165,43 +176,116 @@ tabs.forEach((t) => $("tab-" + t).addEventListener("click", () => {
   });
 }));
 
-// ---------- Find a game (fixed rules) ----------
-async function findGames() {
-  const out = $("find-list"); out.innerHTML = "";
-  try {
-    const { games } = await api("find", { skill_level: $("f-skill").value, game_date: $("f-date").value,
-      zip: $("f-zip").value.trim(), radius_miles: Number($("f-radius").value), state: $("f-state").value.trim() });
-    if (!games.length) return show($("find-msg"), "No open games match yet. Try a bigger distance or choose Anywhere in the US, or host one.", "warn");
-    $("find-msg").hidden = true;
-    games.forEach((g) => {
-      const div = document.createElement("div");
-      div.className = "req";
-      div.innerHTML = `
-        <h3>${esc(g.court_name)} <span class="tag">${esc(g.format)}</span> <span class="tag">${esc(g.skill_level)}</span> <span class="tag">${esc(g.age_group)}</span></h3>
-        <div class="hint">${esc(g.court_area)} ${esc(g.zip)}${g.miles != null ? ` (${g.miles} mi away)` : ""} · ${esc(g.game_date)} at ${esc(g.start_time)} · ${esc(g.duration_minutes)} min · host ${esc(g.host_name)}</div>
-        <p>${esc(g.description)}</p>
-        <p><b>${g.spots_open}</b> of ${g.max_players} spots open</p>`;
-      if (g.spots_open > 0) {
-        const box = document.createElement("div");
-        box.className = "actions";
-        box.innerHTML = `<input placeholder="Your name" data-f="name" style="width:160px"><input placeholder="Your email" data-f="email" type="email" style="width:200px">
-          <select data-f="skill"><option>beginner</option><option selected>intermediate</option><option>advanced</option></select>
-          <button class="primary" style="margin:0">Join game</button><span class="hint" data-f="msg"></span>`;
-        box.querySelector("button").addEventListener("click", async () => {
-          const msg = box.querySelector('[data-f="msg"]');
-          try {
-            const d = await api("join", { game_id: g.id, player_name: box.querySelector('[data-f="name"]').value,
-              player_email: box.querySelector('[data-f="email"]').value, skill_level: box.querySelector('[data-f="skill"]').value });
-            msg.textContent = `You're in! ${d.spots_open} spots left.`;
-            findGames();
-          } catch (e) { msg.textContent = e.message; }
-        });
-        div.appendChild(box);
-      } else { div.insertAdjacentHTML("beforeend", '<div class="tag">Full</div>'); }
-      out.appendChild(div);
-    });
-  } catch (e) { show($("find-msg"), e.message, "bad"); }
+// ---------- Find a game (fixed rules): schedule by date, or browse by NBA market ----------
+// Markets: one representative ZIP per NBA team city. Each game is placed in its nearest market.
+// Text only; this site is not affiliated with or endorsed by the NBA.
+const NBA = [
+  ["East","Atlantic","Boston","02108"],["East","Atlantic","Brooklyn","11201"],["East","Atlantic","New York","10001"],["East","Atlantic","Philadelphia","19103"],["East","Atlantic","Toronto",null,43.65,-79.38],
+  ["East","Central","Chicago","60601"],["East","Central","Cleveland","44113"],["East","Central","Detroit","48226"],["East","Central","Indianapolis","46204"],["East","Central","Milwaukee","53202"],
+  ["East","Southeast","Atlanta","30303"],["East","Southeast","Charlotte","28202"],["East","Southeast","Miami","33101"],["East","Southeast","Orlando","32801"],["East","Southeast","Washington","20001"],
+  ["West","Northwest","Denver","80202"],["West","Northwest","Minneapolis","55401"],["West","Northwest","Oklahoma City","73102"],["West","Northwest","Portland","97204"],["West","Northwest","Salt Lake City","84101"],
+  ["West","Pacific","Golden State (San Francisco)","94102"],["West","Pacific","Los Angeles","90012"],["West","Pacific","Phoenix","85004"],["West","Pacific","Sacramento","95814"],
+  ["West","Southwest","Dallas","75201"],["West","Southwest","Houston","77002"],["West","Southwest","Memphis","38103"],["West","Southwest","New Orleans","70112"],["West","Southwest","San Antonio","78205"],
+];
+function dist(a, b, c, d) { const R = 3958.8, r = (x) => (x * Math.PI) / 180; const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+function marketOf(zip) {
+  const z = (window.ZIPS || {})[zip]; if (!z) return null;
+  let best = null;
+  NBA.forEach(([conf, div, city, mz, la, lo]) => {
+    const p = mz ? (window.ZIPS || {})[mz] : null; const lat = p ? p[0] : la, lon = p ? p[1] : lo;
+    if (lat == null) return;
+    const m = dist(z[0], z[1], lat, lon);
+    if (!best || m < best.miles) best = { conf, div, city, miles: m };
+  });
+  return best;
 }
+
+let allGames = [], selDate = "", view = "schedule";
+const dayKey = (d) => d.toISOString().slice(0, 10);
+const fmtDay = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+
+function card(g) {
+  const div = document.createElement("div");
+  div.className = "req";
+  const mk = marketOf(g.zip);
+  const mtag = mk ? `<span class="tag">${esc(mk.city)} market${mk.miles > 100 ? " (nearest)" : ""}</span>` : "";
+  div.innerHTML = `
+    <h3>${esc(g.start_time)} · ${esc(g.court_name)} <span class="tag">${esc(g.format)}</span> <span class="tag">${esc(g.skill_level)}</span> <span class="tag">${esc(g.age_group)}</span> ${mtag}</h3>
+    <div class="hint">${esc(g.court_area)} ${esc(g.zip)}${g.miles != null ? ` (${g.miles} mi away)` : ""} · ${esc(fmtDay(g.game_date))} · ${esc(g.duration_minutes)} min · host ${esc(g.host_name)}</div>
+    <p>${esc(g.description)}</p>
+    <p><b>${g.spots_open}</b> of ${g.max_players} spots open</p>`;
+  if (g.spots_open > 0) {
+    const box = document.createElement("div");
+    box.className = "actions";
+    box.innerHTML = `<input placeholder="Your name" data-f="name" style="width:160px"><input placeholder="Your email" data-f="email" type="email" style="width:200px">
+      <select data-f="skill"><option>beginner</option><option selected>intermediate</option><option>advanced</option></select>
+      <button class="primary" style="margin:0">Join game</button><span class="hint" data-f="msg"></span>`;
+    box.querySelector("button").addEventListener("click", async () => {
+      const msg = box.querySelector('[data-f="msg"]');
+      try {
+        const d = await api("join", { game_id: g.id, player_name: box.querySelector('[data-f="name"]').value,
+          player_email: box.querySelector('[data-f="email"]').value, skill_level: box.querySelector('[data-f="skill"]').value });
+        msg.textContent = `You're in! ${d.spots_open} spots left.`;
+        findGames();
+      } catch (e) { msg.textContent = e.message; }
+    });
+    div.appendChild(box);
+  } else { div.insertAdjacentHTML("beforeend", '<div class="tag">Full</div>'); }
+  return div;
+}
+
+function render() {
+  const strip = $("date-strip"), out = $("find-list"); strip.innerHTML = ""; out.innerHTML = "";
+  const today = new Date(), days = [];
+  for (let i = 0; i < 14; i++) days.push(dayKey(new Date(today.getTime() + i * 86400000)));
+  const last = days[days.length - 1];
+  const spotsOn = (f) => allGames.filter(f).reduce((s, g) => s + g.spots_open, 0);
+  const chip = (label, sub, val) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (selDate === val ? " on" : ""); b.innerHTML = `<b>${esc(label)}</b><span>${esc(sub)}</span>`; b.addEventListener("click", () => { selDate = val; render(); }); strip.appendChild(b); };
+  chip("All dates", spotsOn(() => true) + " spots", "");
+  days.forEach((d) => chip(fmtDay(d), spotsOn((g) => g.game_date === d) + " spots", d));
+  chip("Later", spotsOn((g) => g.game_date > last) + " spots", "later");
+
+  const shown = allGames.filter((g) => !selDate || (selDate === "later" ? g.game_date > last : g.game_date === selDate));
+  if (!shown.length) return show($("find-msg"), "No open games match yet. Try another date, a bigger distance, or Anywhere in the US, or host one.", "warn");
+  $("find-msg").hidden = true;
+  const byTime = (a, b) => (a.game_date + a.start_time).localeCompare(b.game_date + b.start_time);
+  const heading = (t, sub) => { const h = document.createElement("h2"); h.className = "grp"; h.innerHTML = `${esc(t)} <span class="hint">${esc(sub)}</span>`; out.appendChild(h); };
+  const n = (a) => `${a.length} game${a.length === 1 ? "" : "s"} · ${a.reduce((s, g) => s + g.spots_open, 0)} spots open`;
+  if (view === "schedule") {
+    const dates = [...new Set(shown.map((g) => g.game_date))].sort();
+    dates.forEach((d) => { const gs = shown.filter((g) => g.game_date === d).sort(byTime); heading(fmtDay(d), n(gs)); gs.forEach((g) => out.appendChild(card(g))); });
+  } else {
+    ["East", "West"].forEach((conf) => {
+      const inConf = shown.filter((g) => (marketOf(g.zip) || {}).conf === conf);
+      if (!inConf.length) return;
+      const ch = document.createElement("h2"); ch.className = "conf"; ch.textContent = conf + "ern Conference"; out.appendChild(ch);
+      [...new Set(NBA.filter((m) => m[0] === conf).map((m) => m[1]))].forEach((div) => {
+        const inDiv = inConf.filter((g) => marketOf(g.zip).div === div);
+        if (!inDiv.length) return;
+        const dh = document.createElement("h3"); dh.className = "div"; dh.textContent = div + " Division"; out.appendChild(dh);
+        [...new Set(inDiv.map((g) => marketOf(g.zip).city))].forEach((city) => {
+          const gs = inDiv.filter((g) => marketOf(g.zip).city === city).sort(byTime);
+          heading(city, n(gs)); gs.forEach((g) => out.appendChild(card(g)));
+        });
+      });
+    });
+  }
+}
+
+async function findGames() {
+  try {
+    await zipsReady;
+    const { games } = await api("find", { skill_level: $("f-skill").value,
+      zip: $("f-zip").value.trim(), radius_miles: Number($("f-radius").value), state: $("f-state").value.trim() });
+    allGames = games;
+    render();
+  } catch (e) { show($("find-msg"), e.message, "bad"); $("find-list").innerHTML = ""; $("date-strip").innerHTML = ""; }
+}
+document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
+  view = b.dataset.view;
+  document.querySelectorAll("[data-view]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
 $("find-btn").addEventListener("click", findGames);
 zipLabel("f-zip", "f-zip-label"); zipLabel("zip", "zip-label");
 

@@ -2,7 +2,7 @@
 // It mimics the real app with fixed rules only. There is NO AI review here; the real agent
 // (supabase/functions/agent) replaces this once config.js points at a deployed backend.
 (function () {
-  const KEY = "hoops_demo_v1";
+  const KEY = "hoops_demo_v2";
   const PIN = "hoops-moderator-demo";
   const SKILLS = ["beginner", "intermediate", "advanced", "all"];
   const ORDER = { beginner: 0, intermediate: 1, advanced: 2 };
@@ -14,18 +14,14 @@
     const day = (n) => iso(new Date(Date.now() + n * 86400000));
     const mk = (o) => ({ id: uid(), host_email: "demo@example.com", fee: 0, status: "approved", players_committed: 2, created_at: Date.now(), ...o });
     const Z = window.ZIPS || {};
-    const seedRows = [
-      ["93401", "Sample SLO Rec Courts", 3, "10:00", "full-court", "intermediate", "18+", 10],
-      ["10001", "Sample Chelsea Courts", 2, "18:30", "half-court", "all", "all ages", 8],
-      ["90012", "Sample Downtown LA Courts", 4, "19:00", "half-court", "advanced", "18+", 8],
-      ["60601", "Sample Chicago Park Courts", 3, "09:00", "full-court", "all", "all ages", 14],
-      ["77002", "Sample Houston Rec Center", 5, "17:30", "half-court", "beginner", "all ages", 8],
-      ["33101", "Sample Miami Beach Courts", 2, "08:00", "half-court", "intermediate", "18+", 8],
-      ["98101", "Sample Seattle Center Courts", 6, "12:00", "full-court", "intermediate", "all ages", 12],
-      ["30303", "Sample Atlanta Rec Courts", 4, "20:00", "half-court", "advanced", "18+", 8],
-      ["80202", "Sample Denver Park Courts", 5, "10:30", "full-court", "all", "all ages", 12],
-    ];
-    const s = { games: seedRows.filter((x) => Z[x[0]]).map((x) => mk({ zip: x[0], court_area: `${Z[x[0]][2]}, ${Z[x[0]][3]}`, lat: Z[x[0]][0], lon: Z[x[0]][1],
+    const seedRows = [];
+    const cities = [["02108","Boston Common Courts"],["11201","Brooklyn Bridge Park Courts"],["10001","Chelsea Courts"],["19103","Rittenhouse Rec Courts"],["60601","Grant Park Courts"],["44113","Cleveland Lakefront Courts"],["48226","Detroit Riverfront Courts"],["46204","Indy Downtown Courts"],["53202","Milwaukee Lakeshore Courts"],["30303","Atlanta Rec Courts"],["28202","Charlotte Uptown Courts"],["33101","Miami Beach Courts"],["32801","Orlando Lake Eola Courts"],["20001","DC Shaw Rec Courts"],["80202","Denver Park Courts"],["55401","Minneapolis Rec Courts"],["73102","OKC Bricktown Courts"],["97204","Portland Waterfront Courts"],["84101","Salt Lake Rec Courts"],["94102","SF Civic Center Courts"],["90012","Downtown LA Courts"],["85004","Phoenix Rec Courts"],["95814","Sacramento Park Courts"],["75201","Dallas Arts District Courts"],["77002","Houston Rec Center"],["38103","Memphis Riverside Courts"],["70112","New Orleans Rec Courts"],["78205","San Antonio Rec Courts"],["93401","SLO Rec Courts"],["98101","Seattle Center Courts"]];
+    const times = ["08:00","09:30","12:00","17:30","18:30","19:30","20:00"], fm = ["half-court","full-court"], sk = ["all","beginner","intermediate","advanced","intermediate"], ag = ["all ages","18+"];
+    cities.forEach((c, i) => [1 + (i % 6), 4 + (i % 9), 9 + (i % 5)].forEach((off, j) => {
+      const full = fm[(i + j) % 2] === "full-court", mx = full ? 10 + ((i + j) % 3) * 2 : 8;
+      seedRows.push([c[0], "Sample " + c[1], off, times[(i * 3 + j) % times.length], fm[(i + j) % 2], sk[(i + j) % sk.length], ag[(i + j) % 2], mx]);
+    }));
+    const s = { games: seedRows.filter((x) => Z[x[0]]).map((x) => mk({ players_committed: 2 + (x[2] % 3), zip: x[0], court_area: `${Z[x[0]][2]}, ${Z[x[0]][3]}`, lat: Z[x[0]][0], lon: Z[x[0]][1],
         host_name: "Demo Host", court_name: x[1], game_date: day(x[2]), start_time: x[3], duration_minutes: 90, format: x[4], skill_level: x[5], age_group: x[6], max_players: x[7],
         description: "Sample game: captains pick teams, games to 11, ball provided." })),
       messages: [], reviews: [], decisions: [], signups: [], memory: [] };
@@ -136,7 +132,7 @@
         out.push(pub(g, s, m === null ? null : Math.round(m)));
       }
       out.sort((a, b) => (o ? (a.miles - b.miles) : (a.game_date + a.start_time).localeCompare(b.game_date + b.start_time)));
-      return { games: out.slice(0, 50) };
+      return { games: out.slice(0, 200) };
     },
     join({ game_id, player_name, player_email, skill_level }) {
       const s = load(), g = s.games.find((x) => x.id === game_id);

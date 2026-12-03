@@ -12,6 +12,8 @@
 
 **Completion condition:** The listing is approved and announced (visible in Find a game and posted to the group chat), or rejected with a reason.
 
+**Organization:** games are listed as a schedule by date (next 14 days plus later) and can be browsed by NBA conference, division and nearest team city. This is only a way to organize locations; the project is not affiliated with the NBA.
+
 **Out of scope:** Reserving courts, collecting payments, ratings and reviews, and live location tracking.
 
 **Workflow:** See [our_team_agent/agent/workflow-of-tasks.md](our_team_agent/agent/workflow-of-tasks.md).

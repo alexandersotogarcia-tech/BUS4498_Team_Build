@@ -163,7 +163,7 @@ async function find(b: { skill_level?: string; game_date?: string; zip?: string;
     out.push({ ...pub, miles: miles === null ? null : Math.round(miles), spots_open: spotsOpen(g.max_players, g.players_committed, count ?? 0) });
   }
   if (origin) out.sort((a, b) => (a.miles ?? 0) - (b.miles ?? 0));
-  return { games: out.slice(0, 50) };
+  return { games: out.slice(0, 200) };
 }
 
 // Join a live game (fixed rules, no AI): live, not full, not already joined, skill fits.
