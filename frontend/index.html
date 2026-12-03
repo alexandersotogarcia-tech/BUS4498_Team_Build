@@ -614,21 +614,21 @@ async function loadList() {
       div.className = "req";
       const flags = (rv?.flags || []).map((f) => `<li><b>${esc(f.rule)}</b>: ${esc(f.detail)}</li>`).join("");
       div.innerHTML = `
-        <h3>${esc(g.court_name)} <span class="tag">${esc(g.status)}</span></h3>
+        <h3>${esc(g.court_name)} <span class="tag">${esc(g.status)}</span>${g.new_host ? ' <span class="tag" style="border-color:#ffc61a;color:#ffc61a">NEW HOST</span>' : ""}</h3>${g.new_host ? '<div class="hint" style="color:#ffc61a">First listing from this host. Review it closely; use "Approve edited" if anything needs changing.</div>' : ""}
         <div class="hint">${esc(g.court_area)} ${esc(g.zip)} · ${esc(g.game_date)} ${esc(g.start_time)}-${esc(g.end_time)}${g.ends_next_day ? " (next day)" : ""} · ${esc(g.format)} · ${esc(g.skill_level)} · ${esc(g.age_group)} · host ${esc(g.host_name)} (${esc(g.host_email)}) · ID ${esc(g.id)}</div>
         <p>Players: ${g.players_committed} in, max ${g.max_players}, signups ${g.signups} · Fee: $${Number(g.fee).toFixed(2)}</p>
         <p>${esc(g.description)}</p>
         ${rv ? `<p><b>Review recommends:</b> ${esc(rv.recommendation)}<br>${esc(rv.reason)}<br><span class="hint">${esc(rv.model)} · ${Number(rv.seconds).toFixed(1)} s · $${Number(rv.cost_usd).toFixed(4)}</span></p><ul class="flags">${flags}</ul>` : ""}`;
-      if (g.status === "pending_moderator") {
+      {
         const box = document.createElement("div");
         box.className = "actions";
         box.innerHTML = `
           <input placeholder="Note (optional)" data-f="note" style="width:220px">
           <input placeholder="Edit max players" data-f="max" type="number">
-          <button class="primary" data-d="approve" style="margin:0">Approve and post</button>
-          <button class="secondary" data-d="edit">Approve edited (fee set to 0)</button>
-          <button class="danger" data-d="reject">Reject</button>
-          <div class="hint" style="flex-basis:100%">Approving posts an announcement (no email) to the Discord channel and makes the game appear in Find a game. Nothing happens until you choose.</div>`;
+          ${g.status === "approved" ? "" : `<button class="primary" data-d="approve" style="margin:0">Approve and post</button>`}
+          <button class="secondary" data-d="edit">${g.status === "approved" ? "Save edits (fee set to 0)" : "Approve edited (fee set to 0)"}</button>
+          <button class="danger" data-d="reject">${g.status === "approved" ? "Take down" : "Reject"}</button>
+          <div class="hint" style="flex-basis:100%">You can use these on any listing at any time. Approving posts an announcement (no email) to the Discord channel and makes the game appear in Find a game; a game that is already live is not announced twice. Nothing happens until you choose.</div>`;
         box.querySelectorAll("button").forEach((b) => b.addEventListener("click", async () => {
           const body = { pin: $("pin").value, game_id: g.id, decision: b.dataset.d,
             note: box.querySelector('[data-f="note"]').value, max_players: Number(box.querySelector('[data-f="max"]').value) };

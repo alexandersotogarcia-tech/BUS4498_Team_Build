@@ -241,7 +241,8 @@ async function list(pin: string) {
     const { data: rev } = await sb.from("reviews").select("*").eq("game_id", g.id).order("created_at", { ascending: false }).limit(1);
     const { count } = await sb.from("signups").select("id", { count: "exact", head: true }).eq("game_id", g.id);
     const e = endTime(g.start_time, g.duration_minutes);
-    out.push({ ...g, end_time: e.time, ends_next_day: e.nextDay, signups: count ?? 0, review: rev?.[0] ?? null });
+    const { count: prior } = await sb.from("games").select("id", { count: "exact", head: true }).eq("host_email", g.host_email).in("status", ["approved", "approved_not_posted"]).neq("id", g.id);
+    out.push({ ...g, end_time: e.time, ends_next_day: e.nextDay, signups: count ?? 0, new_host: (prior ?? 0) === 0, review: rev?.[0] ?? null });
   }
   return { games: out };
 }
@@ -260,7 +261,7 @@ async function decide(b: { pin: string; game_id: string; decision: string; note?
   if (!["approve", "edit", "reject"].includes(b.decision)) throw new HttpError("Decision must be approve, edit, or reject.");
   const { data: g } = await sb.from("games").select("*").eq("id", b.game_id).single();
   if (!g) throw new HttpError("Listing not found.", 404);
-  if (g.status !== "pending_moderator") throw new HttpError(`Listing is ${g.status}, not waiting for the moderator.`);
+  const alreadyLive = g.status === "approved"; // moderators can act on a listing at any time
 
   let posted = false;
   let announcement = "";
@@ -281,10 +282,14 @@ async function decide(b: { pin: string; game_id: string; decision: string; note?
       format: g.format, skill_level: g.skill_level, age_group: g.age_group, host_name: g.host_name,
       spots: spotsOpen(maxPlayers, g.players_committed, 0),
     });
-    const result = await postToDiscord(announcement); // external tool
-    posted = result.ok;
-    toolError = result.error;
-    newStatus = posted ? "approved" : "approved_not_posted";
+    if (alreadyLive) {
+      newStatus = "approved"; // already announced: do not post a second time
+    } else {
+      const result = await postToDiscord(announcement); // external tool
+      posted = result.ok;
+      toolError = result.error;
+      newStatus = posted ? "approved" : "approved_not_posted";
+    }
     await sb.from("host_memory").insert({
       host_email: g.host_email,
       note: `Approved game at ${g.court_name} on ${g.game_date} at ${g.start_time}.${b.note ? " Moderator note: " + b.note : ""}`,
