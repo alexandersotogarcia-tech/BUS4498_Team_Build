@@ -50,6 +50,48 @@
   @media (max-width:600px) { #hof .row { font-size:30px; } }
   [hidden] { display:none !important; }
 </style>
+<style id="theme">
+  /* Basketball video-game menu look: dark hardwood-night background, gold highlights, slanted tabs, rating-style badges.
+     Original styling; no game logos or assets are used. */
+  :root { --bg:#0b0d12; --card:#12151d; --ink:#eef1f7; --mute:#98a2b8; --line:#2b3142; --accent:#ffb400; --ok:#34d399; --warn:#fbbf24; --bad:#f87171; }
+  body { background:#0b0d12; color:var(--ink); }
+  #hof { background:repeating-linear-gradient(135deg,#0b0d12 0 26px,#0e1118 26px 52px), #0b0d12; }
+  #hof .row, #hof .row:nth-child(even) { color:#fff; opacity:.055; }
+  #hof .row:nth-child(even) { color:#ffb400; opacity:.07; }
+  header { border-left:6px solid var(--accent); margin-bottom:14px; padding-left:16px; }
+  h1 { font:italic 900 34px/1 Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif; text-transform:uppercase; letter-spacing:.04em; }
+  h1::after { content:"PICK YOUR RUN"; display:inline-block; margin-left:14px; padding:3px 10px; font:700 12px/1 system-ui,sans-serif; letter-spacing:.14em; background:var(--accent); color:#111; transform:skewX(-14deg); vertical-align:middle; }
+  header p { color:var(--mute); }
+  nav { gap:6px; }
+  nav button { background:#1a1f2b; color:var(--mute); border:1px solid var(--line); border-bottom:none; border-radius:0; transform:skewX(-14deg); padding:9px 22px; font:italic 800 14px/1 Impact,Haettenschweiler,sans-serif; text-transform:uppercase; letter-spacing:.08em; }
+  nav button[aria-selected="true"] { background:var(--accent); color:#111; border-color:var(--accent); }
+  section { background:rgba(18,21,29,.94); border:1px solid var(--line); border-top:3px solid var(--accent); border-radius:0; box-shadow:0 10px 40px rgba(0,0,0,.5); }
+  label { color:#cdd5e6; text-transform:uppercase; font-size:12px; letter-spacing:.1em; }
+  input, textarea, select { background:#0c0f15; color:var(--ink); border:1px solid var(--line); border-radius:0; border-left:3px solid #3a4258; }
+  input:focus, textarea:focus, select:focus { outline:none; border-left-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  input::placeholder, textarea::placeholder { color:#5d667c; }
+  button.primary { background:var(--accent); color:#111; border-radius:0; font:italic 900 15px/1 Impact,Haettenschweiler,sans-serif; text-transform:uppercase; letter-spacing:.08em; transform:skewX(-10deg); padding:12px 22px; }
+  button.secondary { background:#1a1f2b; color:var(--ink); border:1px solid var(--line); border-radius:0; transform:skewX(-10deg); }
+  button.danger { background:var(--bad); color:#111; border-radius:0; transform:skewX(-10deg); font-weight:800; }
+  .views button[aria-pressed="true"] { background:var(--accent); color:#111; border-color:var(--accent); }
+  .chip { background:#171b26; color:var(--ink); border:1px solid var(--line); border-radius:0; transform:skewX(-8deg); }
+  .chip span { color:var(--mute); } .chip.on { background:var(--accent); color:#111; border-color:var(--accent); } .chip.on span { color:#4a3600; }
+  .result { background:#10141c; border:1px solid var(--line); color:var(--ink); border-radius:0; }
+  .result.ok { border-color:#1f7a5a; background:#0e211b; } .result.warn { border-color:#8a6a10; background:#231c08; } .result.bad { border-color:#8a2f2f; background:#2a1010; }
+  .req { position:relative; background:linear-gradient(135deg,#171b26,#10131b); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:0; padding-right:92px; }
+  .req h3 { font:italic 800 18px/1.2 Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif; text-transform:uppercase; letter-spacing:.03em; }
+  .tag { background:#232a3a; border:1px solid #38425a; color:#cfd6e6; border-radius:0; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+  .hint { color:var(--mute); }
+  .ovr { position:absolute; top:10px; right:10px; width:66px; padding:6px 0 4px; text-align:center; background:var(--accent); color:#111; transform:skewX(-8deg); box-shadow:3px 3px 0 #000; }
+  .ovr b { display:block; font:italic 900 32px/1 Impact,Haettenschweiler,sans-serif; } .ovr span { font:800 10px/1 system-ui; letter-spacing:.16em; }
+  .ovr.full { background:#5b6275; color:#e5e7ee; }
+  h2.grp { border-bottom:2px solid var(--accent); font:italic 800 20px/1.1 Impact,Haettenschweiler,sans-serif; text-transform:uppercase; letter-spacing:.05em; }
+  h2.conf { color:var(--accent); font:italic 900 26px/1 Impact,Haettenschweiler,sans-serif; letter-spacing:.06em; } h3.div { color:#7d88a3; }
+  .note { color:#6d7690; }
+  a { color:var(--accent); } code { background:#1a1f2b; padding:0 4px; }
+  header p, .hint { text-shadow:none; }
+  div[style*="background:#fff8ec"] { background:#231c08 !important; color:#f3e3b0; border-bottom-color:#8a6a10 !important; }
+</style>
 </head>
 <body>
 <div id="hof" aria-hidden="true"></div>
@@ -226,6 +268,7 @@ function card(g) {
   const mk = marketOf(g.zip);
   const mtag = mk ? `<span class="tag">${esc(mk.city)} market${mk.miles > 100 ? " (nearest)" : ""}</span>` : "";
   div.innerHTML = `
+    <div class="ovr${g.spots_open > 0 ? "" : " full"}"><b>${g.spots_open}</b><span>${g.spots_open > 0 ? "OPEN" : "FULL"}</span></div>
     <h3>${esc(g.start_time)} · ${esc(g.court_name)} <span class="tag">${esc(g.format)}</span> <span class="tag">${esc(g.skill_level)}</span> <span class="tag">${esc(g.age_group)}</span> ${mtag}</h3>
     <div class="hint">${esc(g.court_area)} ${esc(g.zip)}${g.miles != null ? ` (${g.miles} mi away)` : ""} · ${esc(fmtDay(g.game_date))} · ${esc(g.duration_minutes)} min · host ${esc(g.host_name)}</div>
     <p>${esc(g.description)}</p>
