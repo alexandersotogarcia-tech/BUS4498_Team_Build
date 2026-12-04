@@ -715,7 +715,7 @@ async function loadList() {
           box.querySelectorAll("button").forEach((x) => (x.disabled = true));
           try {
             const d = await api("decide", body);
-            show($("mod-msg"), `Decision saved: ${d.status}.${d.posted ? " Announcement posted." : d.tool_error ? " Not posted: " + d.tool_error : ""}`, d.posted || body.decision === "reject" ? "ok" : "warn");
+            show($("mod-msg"), `Decision saved: ${d.status}.${d.posted ? " Announcement posted." : d.tool_error ? " Not posted: " + d.tool_error : ""}${d.email_sent ? " Host emailed." : d.email_error ? " Host email not sent: " + d.email_error : ""}`, d.posted || body.decision === "reject" ? "ok" : "warn");
             loadList();
           } catch (e) { show($("mod-msg"), e.message, "bad"); box.querySelectorAll("button").forEach((x) => (x.disabled = false)); }
         }));

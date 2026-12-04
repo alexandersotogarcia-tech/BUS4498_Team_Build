@@ -1,6 +1,6 @@
 // AM·PM Hoops: backend (Supabase Edge Function, Deno).
 // Secrets (set in Supabase Secrets, never in the repo):
-//   ANTHROPIC_API_KEY, MODERATOR_PIN, DISCORD_WEBHOOK_URL (optional), SKILL_BASE_URL, MODEL (optional)
+//   ANTHROPIC_API_KEY, MODERATOR_PIN, DISCORD_WEBHOOK_URL (optional), RESEND_API_KEY (optional), EMAIL_FROM (optional), SKILL_BASE_URL, MODEL (optional)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   announcementText,
@@ -267,6 +267,8 @@ async function decide(b: { pin: string; game_id: string; decision: string; note?
   let announcement = "";
   let toolError = "";
   let newStatus = "rejected";
+  let emailSent = false;
+  let emailError = "";
 
   if (b.decision !== "reject") {
     let maxPlayers = g.max_players;
@@ -303,7 +305,14 @@ async function decide(b: { pin: string; game_id: string; decision: string; note?
 
   await sb.from("decisions").insert({ game_id: g.id, decision: b.decision, note: b.note ?? "", announcement, posted });
   await sb.from("games").update({ status: newStatus }).eq("id", g.id);
-  return { ok: true, status: newStatus, posted, tool_error: toolError, announcement };
+
+  // Second external tool: email the host the outcome (only the host's own address is used; never posted publicly).
+  if (!(alreadyLive && b.decision === "approve")) {
+    const mail = await emailHost(g, b.decision, b.note ?? "", announcement);
+    emailSent = mail.ok;
+    emailError = mail.error;
+  }
+  return { ok: true, status: newStatus, posted, tool_error: toolError, announcement, email_sent: emailSent, email_error: emailError };
 }
 
 // External tool: post to the community's Discord channel (a group chat service). No emails are ever posted.
@@ -321,6 +330,30 @@ async function postToDiscord(content: string): Promise<{ ok: boolean; error: str
     return { ok: true, error: "" };
   } catch (e) {
     return { ok: false, error: `Discord could not be reached: ${e?.message ?? e}` };
+  }
+}
+
+// External tool #2: email the host the moderator's decision through Resend (needs RESEND_API_KEY; EMAIL_FROM optional).
+async function emailHost(g: any, decision: string, note: string, announcement: string): Promise<{ ok: boolean; error: string }> {
+  const key = Deno.env.get("RESEND_API_KEY");
+  if (!key) return { ok: false, error: "Email is not configured." };
+  const where = `${g.court_name} (${g.court_area}) on ${g.game_date} at ${g.start_time}`;
+  const subject = decision === "reject" ? "Your AM·PM Hoops game was not approved"
+    : decision === "edit" ? "Your AM·PM Hoops game is live (with a small change)" : "Your AM·PM Hoops game is live";
+  const text = decision === "reject"
+    ? `Hi ${g.host_name},\n\nYour game at ${where} was not approved.${note ? "\n\nReason: " + note : ""}\n\nYou can fix the listing and submit it again.\n\n- AM·PM Hoops`
+    : `Hi ${g.host_name},\n\nA moderator approved your game at ${where}. It is now visible to players.${decision === "edit" ? "\n\nThe moderator changed the player limit." : ""}${note ? "\n\nModerator note: " + note : ""}\n\nWhat players see:\n${announcement}\n\n- AM·PM Hoops`;
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: Deno.env.get("EMAIL_FROM") ?? "AM·PM Hoops <onboarding@resend.dev>", to: [g.host_email], subject, text }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return { ok: false, error: `Email service returned ${res.status}.` };
+    return { ok: true, error: "" };
+  } catch (e) {
+    return { ok: false, error: `Email could not be sent: ${e?.message ?? e}` };
   }
 }
 

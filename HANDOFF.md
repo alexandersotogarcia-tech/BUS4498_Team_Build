@@ -84,3 +84,9 @@ Every game card shows estimated drive, bike and walk times from the ZIP you ente
 
 ## Map tab (extra, not a test case)
 The **Map** tab has its own search box (a ZIP code or a US city name such as `Austin` or `Chicago IL`), a distance menu, **Search this map area**, and **Show all US games**. It shows the games from the search as pins (green = open spots) over OpenStreetMap, plus a blue "You are here" pin for your ZIP. Click a pin for the game details, Drive/Bike/Walk directions and Plan my trip. Pins sit at the center of each game's ZIP code, not the exact court.
+
+## Email to the host (second external tool)
+After a moderator approves, edits, or rejects a listing, the backend emails the **host** the outcome through Resend (`emailHost` in `supabase/functions/agent/index.ts`). Only the host's own address is used, and it is never posted publicly. It runs after the human checkpoint, and if the send fails the decision still saves and the moderator sees "Host email not sent: ...".
+- Secret: `RESEND_API_KEY` in Supabase Edge Functions Secrets (optional `EMAIL_FROM`, default `AM·PM Hoops <onboarding@resend.dev>`).
+- Limit: without a verified sending domain, Resend only delivers to the account owner's own email. To demo, submit a listing with that email as the host email.
+- Test: submit a listing with your Resend account email as host email, approve it, and check the inbox. The moderator message should end with "Host emailed."
