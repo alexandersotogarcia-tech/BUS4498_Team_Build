@@ -147,6 +147,8 @@
   .calrow { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; } .calrow a, .calrow button { font:700 11px Orbitron,sans-serif; letter-spacing:.08em; text-transform:uppercase; padding:6px 10px; border:1px solid rgba(255,198,26,.6); color:#ffc61a; background:transparent; text-decoration:none; cursor:pointer; } .calrow a:hover, .calrow button:hover { background:rgba(255,198,26,.15); box-shadow:0 0 14px rgba(255,198,26,.35); }
   @media (prefers-reduced-motion:reduce) { #hof::before, #hof .row, h1::after, .ttrack, .tlabel { animation:none; } }
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 </head>
 <body>
 <div id="hof" aria-hidden="true">
@@ -161,6 +163,7 @@
 <div class="ticker" id="ticker" hidden><span class="tlabel">LIVE</span><div class="tmask"><div class="ttrack" id="ttrack"></div></div></div>
 <nav role="tablist">
   <button role="tab" id="tab-find" aria-selected="true">Find a game</button>
+  <button role="tab" id="tab-map" aria-selected="false">Map</button>
   <button role="tab" id="tab-host" aria-selected="false">Host a game</button>
   <button role="tab" id="tab-status" aria-selected="false">Listing status</button>
   <button role="tab" id="tab-mod" aria-selected="false" hidden>Moderator</button>
@@ -188,6 +191,10 @@
     <div id="find-list"></div>
   </section>
 
+  <section id="panel-map" hidden>
+    <div class="hint" id="map-note">Pins show the games from your search on the Find a game tab. Pins sit at the center of each game's ZIP code, not the exact court.</div>
+    <div id="map" style="height:460px;margin-top:10px;border:1px solid var(--line)"></div>
+  </section>
   <section id="panel-host" hidden>
     <label for="quick">Quick fill (optional): paste a listing as JSON</label>
     <textarea id="quick" placeholder='{"host_name": "...", "court_name": "...", ...}'></textarea>
@@ -284,12 +291,13 @@ function show(el, text, kind) {
 function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
 // Tabs
-const tabs = ["find", "host", "status", "mod"];
+const tabs = ["find", "map", "host", "status", "mod"];
 tabs.forEach((t) => $("tab-" + t).addEventListener("click", () => {
   tabs.forEach((x) => {
     $("tab-" + x).setAttribute("aria-selected", String(x === t));
     $("panel-" + x).hidden = x !== t;
   });
+  if (t === "map") showMap();
 }));
 
 // Background: Naismith Memorial Basketball Hall of Fame inductees as faint text (no photos or likenesses).
@@ -386,6 +394,35 @@ function tripReport(g) {
   ${t ? row("Starting from", oz ? `${o} (${oz[2]}, ${oz[3]})` : "your ZIP") + row("Straight-line distance", `${g.miles} mi`) + row("Estimated road distance", `${t.road} mi`) + row("Drive (estimate)", fmtMin(t.drive)) + row("Bike (estimate)", t.bike ? fmtMin(t.bike) : "too far to bike") + row("Walk (estimate)", t.walk ? fmtMin(t.walk) : "too far to walk") + row("Leave by (drive, arrive 10 min early)", hhmm(leave)) : row("Travel", "Enter your ZIP code on the Find a game tab to see travel times.")}</table>
   <p class="note">Travel times are rough estimates from straight-line distance. Use the Directions buttons on the game for the real route and live traffic.</p><button onclick="window.print()">Print or save as PDF</button>`;
   const url = URL.createObjectURL(new Blob([html], { type: "text/html" })); window.open(url, "_blank"); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+// ---------- Map tab (Leaflet + OpenStreetMap) ----------
+let leafMap = null, mapLayer = null;
+function showMap() {
+  const note = $("map-note");
+  if (!window.L) { note.textContent = "The map could not load (no connection to the map service)."; return; }
+  if (!leafMap) {
+    leafMap = L.map("map").setView([39.5, -98.35], 4);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "&copy; OpenStreetMap contributors" }).addTo(leafMap);
+    mapLayer = L.layerGroup().addTo(leafMap);
+  }
+  setTimeout(() => leafMap.invalidateSize(), 50);
+  mapLayer.clearLayers();
+  const seen = {}, pts = [], Z = window.ZIPS || {};
+  allGames.forEach((g) => {
+    const z = Z[g.zip]; if (!z) return;
+    const n = (seen[g.zip] = (seen[g.zip] || 0) + 1) - 1;
+    const ll = [z[0] + n * 0.0018, z[1] + n * 0.0018]; pts.push(ll);
+    const wrap = document.createElement("div");
+    wrap.innerHTML = `<b>${esc(courtName(g))}</b><br>${esc(fmtDay(g.game_date))} · ${esc(fmtTime(g.start_time))}<br>${esc(g.format)} · ${esc(g.skill_level)} · ${esc(g.age_group)}<br><b>${g.spots_open}</b> of ${g.max_players} spots open<br>
+      <a href="${esc(mapsUrl(g, "driving"))}" target="_blank" rel="noopener noreferrer">Drive</a> · <a href="${esc(mapsUrl(g, "bicycling"))}" target="_blank" rel="noopener noreferrer">Bike</a> · <a href="${esc(mapsUrl(g, "walking"))}" target="_blank" rel="noopener noreferrer">Walk</a> · <a href="#" data-trip="1">Plan my trip</a>`;
+    wrap.querySelector("[data-trip]").addEventListener("click", (e) => { e.preventDefault(); tripReport(g); });
+    L.circleMarker(ll, { radius: 9, color: "#ffc61a", weight: 2, fillColor: g.spots_open > 0 ? "#18e08a" : "#888", fillOpacity: 0.85 }).bindPopup(wrap).addTo(mapLayer);
+  });
+  const o = (window.ZIPS || {})[$("f-zip").value.trim()];
+  if (o) { L.circleMarker([o[0], o[1]], { radius: 7, color: "#fff", weight: 2, fillColor: "#3b82f6", fillOpacity: 1 }).bindTooltip("You are here (your ZIP)").addTo(mapLayer); pts.push([o[0], o[1]]); }
+  if (pts.length) leafMap.fitBounds(L.latLngBounds(pts).pad(0.2), { maxZoom: 13 });
+  note.textContent = pts.length ? `Showing ${allGames.length} game${allGames.length === 1 ? "" : "s"} from your search. Green pins have open spots. Pins sit at the center of each game's ZIP code, not the exact court.` : "No games to show yet. Search on the Find a game tab first.";
 }
 
 function card(g, reason, rank) {
