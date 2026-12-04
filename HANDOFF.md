@@ -101,3 +101,14 @@ After a moderator approves, edits, or rejects a listing, the backend emails the 
 ## Moderator accounts
 - Moderators can log in with a normal account instead of typing the shared PIN. Set the secret `MODERATOR_EMAILS` (comma-separated emails, for example `a@x.com,b@y.com`) in Supabase Edge Functions Secrets. When a logged-in user's email is on that list, the Moderator tab appears and no passcode is needed. The server checks the login on every moderator action (`list`, `decide`, `memory`).
 - The PIN still works as a fallback (open the site with `#moderator`). Other users never see the tab, and cannot approve anything.
+
+## Feature pack (live)
+- **Check-ins / "who's here":** My games has "I'm at the court" (opens the day before and on game day). Cards show "N here now".
+- **Balance teams (AI):** hosts see "Games you host" under My games and press Balance teams. Claude splits signed-up players plus the host into two even teams by skill. If the AI fails it uses a fixed snake draft. Needs 4+ players and a login that matches the host email.
+- **Add to calendar:** .ics and Google Calendar buttons on cards and My games (already existed).
+- **Weather:** each card and My games row shows temperature and a "Good to play / Rain likely" badge (Open-Meteo, no key, 16-day forecast).
+- **Ratings and Top court:** players rate a court 1 to 5 stars in My games once the game day starts. A court with 3+ ratings and an average of 4.5+ gets a "Top court" badge. The Cal Poly sample court has 4 sample ratings (sample1..4@example.com).
+- **Share card:** the Share button makes a PNG card and shares it (phones) or downloads it and copies a link. The link opens the site and highlights that game (#game=ID).
+- **Waitlist and Leave game:** full games get Join waitlist. Leaving a game emails the waitlist (first to join gets the spot).
+- Database: supabase/features.sql (tables checkins, ratings, waitlist) has been run. New actions in the function: checkin, rate, waitlist, leave, balance.
+- Limits: email still only reaches the Resend owner until a domain is verified. Ratings are not allowed before the game day.
