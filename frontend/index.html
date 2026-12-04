@@ -530,7 +530,7 @@
   <p>Free pickup basketball. A class project by Cal Poly SLO students (BUS 4498). Games marked "(sample)" are demo data.</p>
 </footer>
 <dialog id="legal"><div id="legal-body"></div><div class="actions"><button class="primary" type="button" id="legal-close" style="margin:0">Close</button></div></dialog>
-<script src="config.js?v=26"></script>
+<script src="config.js?v=27"></script>
 <script src="demo.js?v=18"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -644,7 +644,7 @@ $("auth-form").addEventListener("submit", async (e) => {
     try {
       if (!email) throw new Error("Enter your email.");
       $("auth-go").disabled = true;
-      const r = await fetch(SB_URL + "/auth/v1/recover", { method: "POST", headers: { apikey: cfg.ANON_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ email, redirect_to: location.origin + location.pathname }) });
+      const r = await fetch(SB_URL + "/auth/v1/recover?redirect_to=" + encodeURIComponent("https://alexandersotogarcia-tech.github.io/BUS4498_Team_Build/frontend/"), { method: "POST", headers: { apikey: cfg.ANON_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
       if (!r.ok) throw new Error("Could not send the email. Try again in a minute.");
       show($("auth-msg"), "If that email has an account, a reset link is on its way. Check spam too.", "ok");
     } catch (err) { show($("auth-msg"), err.message, "bad"); }
