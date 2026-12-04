@@ -90,3 +90,10 @@ After a moderator approves, edits, or rejects a listing, the backend emails the 
 - Secret: `RESEND_API_KEY` in Supabase Edge Functions Secrets (optional `EMAIL_FROM`, default `AM·PM Hoops <onboarding@resend.dev>`).
 - Limit: without a verified sending domain, Resend only delivers to the account owner's own email. To demo, submit a listing with that email as the host email.
 - Test: submit a listing with your Resend account email as host email, approve it, and check the inbox. The moderator message should end with "Host emailed."
+
+## Accounts and emails (players)
+- Players sign up or log in (Supabase Auth, email + password) from the top bar. **Joining a game requires login**; browsing and the map do not. A new **My games** tab lists the games a player joined.
+- The backend (`join`, `mygames` in `supabase/functions/agent/index.ts`) verifies the login token on every call and uses the account's email and name, so a player cannot sign up as someone else.
+- Emails (Resend): the player gets a join confirmation, and the host gets "X joined your game". A failed email never undoes a signup; the page shows "Email not sent: ..." instead.
+- Setup: Supabase -> Authentication -> Sign In / Providers -> Email: turn **Confirm email OFF** for the demo (the built-in confirmation emails are rate limited). Add `RESEND_API_KEY` in Edge Functions Secrets and redeploy the `agent` function.
+- Resend free plan only delivers to the email on your Resend account. For the demo, sign up with that email.

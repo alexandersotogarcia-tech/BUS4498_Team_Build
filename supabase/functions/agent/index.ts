@@ -39,6 +39,7 @@ Deno.serve(async (req) => {
       case "status": return json(await status(body.game_id));
       case "find": return json(await find(body));
       case "join": return json(await join(body));
+      case "mygames": return json(await myGames(body.access_token));
       case "match": return json(await match(body));
       case "list": return json(await list(body.pin));
       case "decide": return json(await decide(body));
@@ -168,10 +169,19 @@ async function find(b: { skill_level?: string; game_date?: string; zip?: string;
   return { games: out.slice(0, 200) };
 }
 
-// Join a live game (fixed rules, no AI): live, not full, not already joined, skill fits.
-async function join(b: { game_id: string; player_name: string; player_email: string; skill_level: string }) {
-  if (!b.player_name?.trim()) throw new HttpError("Enter your name.");
-  if (!b.player_email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.player_email)) throw new HttpError("Enter a valid email.");
+// Verify the player's login token (Supabase Auth) and return who they are.
+async function playerFrom(token?: string) {
+  if (!token) throw new HttpError("Log in to join a game.", 401);
+  const { data, error } = await sb.auth.getUser(token);
+  if (error || !data?.user?.email) throw new HttpError("Your login expired. Please log in again.", 401);
+  const u = data.user;
+  const name = String((u.user_metadata as any)?.name ?? u.email!.split("@")[0]).trim().slice(0, 60);
+  return { email: u.email!.toLowerCase(), name };
+}
+
+// Join a live game (fixed rules, no AI): logged in, live, not full, not already joined, skill fits.
+async function join(b: { game_id: string; access_token?: string; skill_level: string }) {
+  const player = await playerFrom(b.access_token);
   if (!SKILLS.includes(b.skill_level) || b.skill_level === "all") throw new HttpError("Choose beginner, intermediate, or advanced.");
   const { data: g } = await sb.from("games").select("*").eq("id", b.game_id).single();
   if (!g || !LIVE.includes(g.status)) throw new HttpError("That game is not open for signups.", 404);
@@ -180,13 +190,31 @@ async function join(b: { game_id: string; player_name: string; player_email: str
   }
   const { count } = await sb.from("signups").select("id", { count: "exact", head: true }).eq("game_id", g.id);
   if (spotsOpen(g.max_players, g.players_committed, count ?? 0) <= 0) throw new HttpError("This game is full.");
-  const email = b.player_email.trim().toLowerCase();
-  const { error } = await sb.from("signups").insert({ game_id: g.id, player_name: b.player_name.trim(), player_email: email, skill_level: b.skill_level });
+  const { error } = await sb.from("signups").insert({ game_id: g.id, player_name: player.name, player_email: player.email, skill_level: b.skill_level });
   if (error) {
     if (String(error.message).includes("duplicate")) throw new HttpError("You already joined this game.");
     throw error;
   }
-  return { ok: true, spots_open: spotsOpen(g.max_players, g.players_committed, (count ?? 0) + 1) };
+  const left = spotsOpen(g.max_players, g.players_committed, (count ?? 0) + 1);
+  const where = `${g.court_name} (${g.court_area}) on ${g.game_date} at ${g.start_time}`;
+  // External tool #2: email. A failed email never undoes the signup.
+  const toPlayer = await sendEmail(player.email, "You're in: AM·PM Hoops game confirmed",
+    `Hi ${player.name},\n\nYou're signed up for a ${g.format} ${g.skill_level} game at ${where}, hosted by ${g.host_name}.\n\nPlease arrive 10 minutes early. You can see all your games under "My games" on the site.\n\n- AM·PM Hoops`);
+  const toHost = await sendEmail(g.host_email, `${player.name} joined your game`,
+    `Hi ${g.host_name},\n\n${player.name} (${b.skill_level}) joined your game at ${where}. ${left} spot${left === 1 ? "" : "s"} left.\n\n- AM·PM Hoops`);
+  return { ok: true, spots_open: left, email_sent: toPlayer.ok, email_error: toPlayer.error, host_emailed: toHost.ok };
+}
+
+// "My games": what this logged-in player has joined.
+async function myGames(token?: string) {
+  const player = await playerFrom(token);
+  const { data } = await sb.from("signups").select("skill_level, created_at, games(*)").eq("player_email", player.email).order("created_at", { ascending: false });
+  const games = (data ?? []).filter((r: any) => r.games).map((r: any) => ({
+    id: r.games.id, court_name: r.games.court_name, court_area: r.games.court_area, zip: r.games.zip, game_date: r.games.game_date,
+    start_time: r.games.start_time, duration_minutes: r.games.duration_minutes, format: r.games.format, skill_level: r.games.skill_level,
+    host_name: r.games.host_name, status: r.games.status,
+  }));
+  return { name: player.name, email: player.email, games };
 }
 
 // Match me (agent step): the AI picks up to 3 open games for one player from a short, server-built candidate list.
@@ -333,21 +361,15 @@ async function postToDiscord(content: string): Promise<{ ok: boolean; error: str
   }
 }
 
-// External tool #2: email the host the moderator's decision through Resend (needs RESEND_API_KEY; EMAIL_FROM optional).
-async function emailHost(g: any, decision: string, note: string, announcement: string): Promise<{ ok: boolean; error: string }> {
+// External tool #2: email through Resend (needs RESEND_API_KEY; EMAIL_FROM optional). Never throws.
+async function sendEmail(to: string, subject: string, text: string): Promise<{ ok: boolean; error: string }> {
   const key = Deno.env.get("RESEND_API_KEY");
   if (!key) return { ok: false, error: "Email is not configured." };
-  const where = `${g.court_name} (${g.court_area}) on ${g.game_date} at ${g.start_time}`;
-  const subject = decision === "reject" ? "Your AM·PM Hoops game was not approved"
-    : decision === "edit" ? "Your AM·PM Hoops game is live (with a small change)" : "Your AM·PM Hoops game is live";
-  const text = decision === "reject"
-    ? `Hi ${g.host_name},\n\nYour game at ${where} was not approved.${note ? "\n\nReason: " + note : ""}\n\nYou can fix the listing and submit it again.\n\n- AM·PM Hoops`
-    : `Hi ${g.host_name},\n\nA moderator approved your game at ${where}. It is now visible to players.${decision === "edit" ? "\n\nThe moderator changed the player limit." : ""}${note ? "\n\nModerator note: " + note : ""}\n\nWhat players see:\n${announcement}\n\n- AM·PM Hoops`;
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: Deno.env.get("EMAIL_FROM") ?? "AM·PM Hoops <onboarding@resend.dev>", to: [g.host_email], subject, text }),
+      body: JSON.stringify({ from: Deno.env.get("EMAIL_FROM") ?? "AM·PM Hoops <onboarding@resend.dev>", to: [to], subject, text }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) return { ok: false, error: `Email service returned ${res.status}.` };
@@ -355,6 +377,17 @@ async function emailHost(g: any, decision: string, note: string, announcement: s
   } catch (e) {
     return { ok: false, error: `Email could not be sent: ${e?.message ?? e}` };
   }
+}
+
+// Email the host the moderator's decision.
+async function emailHost(g: any, decision: string, note: string, announcement: string) {
+  const where = `${g.court_name} (${g.court_area}) on ${g.game_date} at ${g.start_time}`;
+  const subject = decision === "reject" ? "Your AM·PM Hoops game was not approved"
+    : decision === "edit" ? "Your AM·PM Hoops game is live (with a small change)" : "Your AM·PM Hoops game is live";
+  const text = decision === "reject"
+    ? `Hi ${g.host_name},\n\nYour game at ${where} was not approved.${note ? "\n\nReason: " + note : ""}\n\nYou can fix the listing and submit it again.\n\n- AM·PM Hoops`
+    : `Hi ${g.host_name},\n\nA moderator approved your game at ${where}. It is now visible to players.${decision === "edit" ? "\n\nThe moderator changed the player limit." : ""}${note ? "\n\nModerator note: " + note : ""}\n\nWhat players see:\n${announcement}\n\n- AM·PM Hoops`;
+  return await sendEmail(g.host_email, subject, text);
 }
 
 async function loadSkill(): Promise<string> {
