@@ -313,14 +313,14 @@
   @keyframes holo { 0%,100%{text-shadow:0 0 12px rgba(0,179,107,.35),2px 0 0 rgba(232,168,0,.35),-2px 0 0 rgba(0,179,107,.25)} 50%{text-shadow:0 0 22px rgba(0,179,107,.6),-2px 0 0 rgba(232,168,0,.35),2px 0 0 rgba(0,179,107,.25)} }
   @keyframes sweep { 0%{transform:translateX(-120%)} 100%{transform:translateX(120%)} }
   body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:60; background:linear-gradient(180deg,transparent 0,rgba(0,179,107,.10) 50%,transparent 100%) 0 -120px/100% 120px no-repeat; animation:scanY 7s linear infinite; }
-  .hero h2, .hero .kick { animation:holo 3.2s ease-in-out infinite; }
+  .hero h2, .hero .kicker { animation:holo 3.2s ease-in-out infinite; }
   .hero h2 { position:relative; overflow:hidden; }
   .hero h2::after { content:""; position:absolute; top:0; bottom:0; width:40%; left:0; background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent); animation:sweep 4.5s ease-in-out infinite; pointer-events:none; }
   #sitebar { border-image:linear-gradient(90deg,#00b36b,#e8a800,#00b36b,#e8a800) 1; border-bottom:2px solid; background-size:300% 100%; }
   main section { position:relative; }
   main section::after { content:""; position:absolute; left:0; right:0; top:0; height:2px; background:linear-gradient(90deg,transparent,#00b36b,#e8a800,#00b36b,transparent); background-size:300% 100%; animation:neonFlow 5s linear infinite; pointer-events:none; }
   .how > *:hover, .match:hover { box-shadow:0 0 0 1px var(--neon),0 0 22px rgba(0,179,107,.35); transform:translateY(-3px); transition:.2s; }
-  @media (prefers-reduced-motion:reduce) { body::after, .hero h2, .hero .kick, .hero h2::after, main section::after { animation:none !important; } }
+  @media (prefers-reduced-motion:reduce) { body::after, .hero h2, .hero .kicker, .hero h2::after, main section::after { animation:none !important; } }
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
