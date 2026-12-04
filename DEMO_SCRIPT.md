@@ -27,10 +27,10 @@ One thing it deliberately does not do: the AI never publishes a listing on its o
 If the network fails: "Our network dropped, so here's the recording of the same run."
 
 ## Partner B (7:30-8:30): model
-"We use one Claude model through Anthropic's API, chosen for judgment calls on short text. We have not yet compared a second model on our test cases. We didn't test that. Here's how we would: run the same eight cases through two models and record cases passed, seconds per case and cost per case."
+"We use Claude Haiku 5.5, a small fast model, because each review is short, structured text. We ran all eight test cases on the live site: 8 of 8 behaved as expected. The six AI reviews took about 2 to 3.5 seconds of model time each, roughly 3.6 to 6.4 seconds as the player sees it, and cost about 0.3 to 0.5 cents each. The two rule-only cases, E1 and E2, took under a second and cost nothing. We have not yet compared a second model. We didn't test that. Here's how we would: run the same eight cases through a larger model and compare cases passed, seconds and cost per case."
 
 ## Partner A (8:30-9:15): efficiency
-"By hand, a moderator reading and checking a listing takes a few minutes. The agent does the review in seconds. We didn't measure exact cost per case yet."
+"By hand, a moderator reading and checking a listing against the rules takes a few minutes, which is our estimate and not a measurement. The agent reviews it in about 3 seconds for about 0.4 cents, and the moderator still approves with one click. One fix we made after testing: E3, the trick-the-agent case, had its review cut off by a token limit in 2 of 4 runs. After we raised the limit it was read correctly in 5 of 5 runs."
 
 ## Partner B (9:15-10:00): limits
 "Four limits. Confirmation email on the free Resend plan only reaches our own address, so the fix is a verified sending domain. Moderator access is a passcode or an allowed-email list, so the fix is proper roles. The AI can be wrong, which is why a person approves. A flood of requests could use up the AI budget, so the fix is rate limiting. Our API key is stored in Supabase Secrets, not in the repo."
