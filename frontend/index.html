@@ -57,7 +57,14 @@
   :root { --bg:#f6f8f5; --card:#fff; --ink:#16251d; --mute:#5a6a61; --line:#d9e2dc; --accent:#154734; --accent2:#bd8b13; --ok:#14804a; --warn:#9a6700; --bad:#b42318; }
   html { background:#f6f8f5; }
   body { background:var(--bg); color:var(--ink); font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; font-size:16px; font-weight:400; }
-  #hof { display:none; }
+  html, body { background:transparent; } html { background:#f6f8f5; }
+  #hof .ox, #hof .oy, #hof .ball { display:none !important; }
+  #hof { display:block; background:linear-gradient(180deg,#f6f8f5 0%,#fdf1e6 100%); }
+  #hof .row { font:900 64px/1.25 Inter,"Segoe UI",system-ui,sans-serif; letter-spacing:.02em; text-transform:uppercase; color:#e8590c; opacity:.11; animation:drift 70s linear infinite alternate; }
+  #hof .row:nth-child(even) { color:#154734; opacity:.09; animation-duration:90s; animation-direction:alternate-reverse; }
+  @keyframes drift { from { translate:-80px 0; } to { translate:80px 0; } }
+  #sitebar { background:rgba(255,255,255,.94); backdrop-filter:blur(8px); }
+  @media (prefers-reduced-motion:reduce) { #hof .row { animation:none; } }
   header { padding-top:28px; }
   h1 { font:800 clamp(26px,4.6vw,38px)/1.1 Inter,"Segoe UI",system-ui,sans-serif; letter-spacing:-.01em; color:var(--accent); }
   h1 .am { color:var(--accent); } h1 .pm { color:var(--accent2); } h1 .dot { color:#9aa8a0; margin:0 .08em; }
@@ -328,7 +335,7 @@
     <div id="mod-msg" class="result" hidden></div>
     <div id="mod-list"></div>
   </section>
-  <p class="note">NBA conference, division and city names are used only to organize games by location  Built by Cal Poly SLO students for a class project. This is not an official Cal Poly site and uses no university logos. It is not affiliated with or endorsed by the NBA or any player.</p>
+  <p class="note">NBA conference, division and city names are used only to organize games by location, and the player names in the background are text only, with no photos, logos or likenesses  Built by Cal Poly SLO students for a class project. This is not an official Cal Poly site and uses no university logos. It is not affiliated with or endorsed by the NBA or any player.</p>
 </main>
 <div class="faq"><h2>FAQ</h2>
   <details><summary>Do I need an account?</summary><p>Browsing and the map are open to everyone. To join a game you log in, so the host knows who is coming and we can email you a confirmation.</p></details>
@@ -501,9 +508,9 @@ tabs.forEach((t) => $("tab-" + t).addEventListener("click", () => {
   if (t === "mine") loadMine();
 }));
 
-// Background: Naismith Memorial Basketball Hall of Fame inductees as faint text (no photos or likenesses).
+// Background: a few current players' names as faint text only (no photos, logos or likenesses).
 (function () {
-  const names = ["Michael Jordan","Magic Johnson","Larry Bird","Kareem Abdul-Jabbar","Bill Russell","Wilt Chamberlain","Julius Erving","Kobe Bryant","Shaquille O'Neal","Tim Duncan","Allen Iverson","Hakeem Olajuwon","Oscar Robertson","Jerry West","Isiah Thomas","Charles Barkley","Karl Malone","John Stockton","Scottie Pippen","Dirk Nowitzki","Kevin Garnett","Dwyane Wade","Tony Parker","Pau Gasol","Elgin Baylor","Bob Cousy","Patrick Ewing","David Robinson","Clyde Drexler","Moses Malone","Reggie Miller","Steve Nash","Ray Allen","Paul Pierce","Chris Bosh","Manu Ginobili","George Gervin","Walt Frazier","Dominique Wilkins","Gary Payton","Dennis Rodman","Bill Walton","Nate Archibald","Willis Reed","Rick Barry"];
+  const names = ["LeBron James","Stephen Curry","Kevin Durant","Victor Wembanyama","Jayson Tatum"];
   const box = document.getElementById("hof");
   for (let r = 0; r < 14; r++) {
     const row = document.createElement("div"); row.className = "row";
