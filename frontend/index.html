@@ -142,6 +142,57 @@
   .faq details { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-bottom:8px; } .faq summary { cursor:pointer; font-weight:600; } .faq p { margin:8px 0 2px; color:var(--mute); }
   dialog#auth { border:0; border-radius:14px; padding:24px; width:min(380px,92vw); box-shadow:0 20px 60px rgba(0,0,0,.3); } dialog#auth::backdrop { background:rgba(10,30,20,.5); }
   dialog#auth h3 { margin:0 0 4px; color:var(--accent); font-size:22px; } dialog#auth .sw { color:var(--mute); font-size:14px; margin-top:12px; } dialog#auth .sw a { cursor:pointer; font-weight:600; }
+
+  /* Basketball touches: court-line hero, ball logo, hardwood accents */
+  :root { --ball:#e8590c; --wood:#d9a15f; }
+  .bball { width:1em; height:1em; vertical-align:-.12em; margin-right:.18em; animation:bounce 2.6s ease-in-out infinite; transform-origin:50% 100%; }
+  @keyframes bounce { 0%,100% { transform:translateY(0) scaleY(1); } 45% { transform:translateY(-.14em); } 50% { transform:translateY(0) scaleY(.94); } }
+  .hero .box { position:relative; overflow:hidden; background:linear-gradient(135deg,#154734 0%,#1d6147 100%); }
+  .hero .box::before { content:""; position:absolute; right:-40px; bottom:-60px; width:420px; height:420px; opacity:.2; pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='white' stroke-width='3'%3E%3Crect x='55' y='10' width='90' height='110'/%3E%3Ccircle cx='100' cy='120' r='36'/%3E%3Cpath d='M30 190a70 70 0 0 1 140 0'/%3E%3Cpath d='M82 10v0M100 22v-12'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .hero .box > * { position:relative; }
+  .hero .kicker { display:inline-block; margin-bottom:10px; padding:3px 12px; border-radius:999px; background:rgba(255,255,255,.14); color:#ffe2c4; font:700 12px Inter,"Segoe UI",system-ui,sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+  .hero .cta .gold { background:var(--ball); } 
+  .how i { background:var(--ball); }
+  .how div { border-top:3px solid var(--ball); }
+  nav button[aria-selected="true"] { box-shadow:inset 0 3px 0 var(--ball); }
+  .req { border-left-color:var(--ball); }
+  .req:hover { border-left-color:var(--accent2); }
+  .ovr { border-color:var(--ball); background:#fff1e6; color:#b23e00; } .ovr.full { border-color:#8a949c; background:#eef0f2; color:#5b6670; } .ovr.full span { color:#5b6670; }
+  .chip.on { background:var(--ball); border-color:var(--ball); }
+  .tlabel { background:var(--ball); }
+  section { border-top:4px solid var(--wood); }
+  h2.grp { border-bottom:2px dashed #e5c9a0; }
+  .tag { background:#fff4e8; border-color:#f1d2b0; color:#8a3b00; }
+  footer.social h2::before { content:""; display:inline-block; width:.9em; height:.9em; margin-right:.3em; vertical-align:-.1em; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23e8590c'/%3E%3Cg fill='none' stroke='%233b1a08' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M50 4v92M4 50h92'/%3E%3Cpath d='M17 17c20 18 20 48 0 66M83 17c-20 18-20 48 0 66'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat; }
+  @media (prefers-reduced-motion:reduce) { .bball { animation:none; } }
+
+  /* Animations */
+  .hero .dribble { position:absolute; right:70px; top:34px; width:92px; height:190px; pointer-events:none; }
+  .hero .dribble .ballwrap { position:absolute; left:0; top:0; width:92px; height:92px; animation:dribble 1.1s cubic-bezier(.33,0,.67,1) infinite; }
+  .hero .dribble .ballwrap svg { width:100%; height:100%; animation:spin 1.1s linear infinite; filter:drop-shadow(0 6px 10px rgba(0,0,0,.3)); }
+  .hero .dribble .shadow { position:absolute; left:6px; bottom:0; width:80px; height:12px; border-radius:50%; background:rgba(0,0,0,.3); animation:shade 1.1s cubic-bezier(.33,0,.67,1) infinite; }
+  @keyframes dribble { 0%,100% { transform:translateY(98px); animation-timing-function:cubic-bezier(.2,.6,.4,1); } 50% { transform:translateY(0); animation-timing-function:cubic-bezier(.6,0,.8,.4); } }
+  @keyframes shade { 0%,100% { transform:scale(1); opacity:.35; } 50% { transform:scale(.55); opacity:.15; } }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .hero .float { position:absolute; width:34px; height:34px; opacity:.55; pointer-events:none; }
+  .hero .float svg { width:100%; height:100%; animation:spin 8s linear infinite; }
+  .hero .f1 { left:56%; top:18px; animation:drift1 7s ease-in-out infinite; } .hero .f2 { left:44%; bottom:16px; width:24px; height:24px; animation:drift2 9s ease-in-out infinite; }
+  @keyframes drift1 { 0%,100% { transform:translate(0,0); } 50% { transform:translate(18px,16px); } }
+  @keyframes drift2 { 0%,100% { transform:translate(0,0); } 50% { transform:translate(-22px,-12px); } }
+  @media (max-width:700px) { .hero .dribble, .hero .f1 { display:none; } }
+  .hero .cta button, .how div, .chip, button.primary, button.secondary, .calrow a, .calrow button, #topbar button { transition:transform .15s ease, box-shadow .15s ease, background .15s ease; }
+  .hero .cta button:hover { transform:translateY(-2px) scale(1.03); box-shadow:0 8px 18px rgba(0,0,0,.25); }
+  .how div:hover { transform:translateY(-4px); box-shadow:0 10px 22px rgba(21,71,52,.15); }
+  button.primary:hover, #topbar .solid:hover { transform:translateY(-1px); box-shadow:0 6px 14px rgba(21,71,52,.3); }
+  .chip:hover { transform:translateY(-2px); }
+  .ovr { transition:transform .5s ease; } .req:hover .ovr { transform:rotate(360deg) scale(1.06); }
+  @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  .hero .box { animation:rise .6s ease both; } .how div { animation:rise .6s ease both; } .how div:nth-child(2) { animation-delay:.12s; } .how div:nth-child(3) { animation-delay:.24s; }
+  section:not([hidden]) { animation:rise .35s ease both; }
+  .req { animation:rise .45s ease both; } .req:nth-child(2) { animation-delay:.05s; } .req:nth-child(3) { animation-delay:.1s; } .req:nth-child(4) { animation-delay:.15s; } .req:nth-child(5) { animation-delay:.2s; }
+  .tlabel { animation:pulseb 2s ease-in-out infinite; } @keyframes pulseb { 50% { filter:brightness(1.25); } }
+  @media (prefers-reduced-motion:reduce) { .hero .dribble .ballwrap, .hero .dribble .ballwrap svg, .hero .dribble .shadow, .hero .float, .hero .float svg, .hero .box, .how div, section, .req, .tlabel { animation:none !important; } }
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -152,20 +203,23 @@
 </div>
 <div id="topbar"><span id="who"></span><button class="ghost" id="btn-login" type="button">Log in</button><button class="solid" id="btn-signup" type="button">Sign up</button><button class="ghost" id="btn-logout" type="button" hidden>Log out</button></div>
 <header>
-  <h1><span class="am">AM</span><span class="dot">·</span><span class="pm">PM</span> Hoops</h1>
+  <h1><svg class="bball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e8590c"/><g fill="none" stroke="#3b1a08" stroke-width="3.2" stroke-linecap="round"><path d="M50 4v92M4 50h92"/><path d="M17 17c20 18 20 48 0 66M83 17c-20 18-20 48 0 66"/></g></svg><span class="am">AM</span><span class="dot">·</span><span class="pm">PM</span> Hoops</h1>
   <p class="tagline">Pickup basketball, any time, anywhere in the US.</p>
   <p class="cp">Built by Cal Poly SLO students · San Luis Obispo, CA</p>
   <p>Find a pickup game near you, or host one. Every new game is checked against our Court Rules, and a moderator makes the final call before it goes live.</p>
 </header>
 <div class="hero"><div class="box">
+  <div class="dribble" aria-hidden="true"><div class="ballwrap"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e8590c"/><g fill="none" stroke="#3b1a08" stroke-width="3.2" stroke-linecap="round"><path d="M50 4v92M4 50h92"/><path d="M17 17c20 18 20 48 0 66M83 17c-20 18-20 48 0 66"/></g></svg></div><div class="shadow"></div></div>
+  <div class="float f1" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e8590c"/><g fill="none" stroke="#3b1a08" stroke-width="3.2" stroke-linecap="round"><path d="M50 4v92M4 50h92"/><path d="M17 17c20 18 20 48 0 66M83 17c-20 18-20 48 0 66"/></g></svg></div><div class="float f2" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e8590c"/><g fill="none" stroke="#3b1a08" stroke-width="3.2" stroke-linecap="round"><path d="M50 4v92M4 50h92"/><path d="M17 17c20 18 20 48 0 66M83 17c-20 18-20 48 0 66"/></g></svg></div>
+  <span class="kicker">Tip-off near you</span>
   <h2>Find your next pickup game.</h2>
-  <p>Courts in every US ZIP code, every game reviewed before it goes live. Create a free account, join in one click, and get a confirmation email.</p>
-  <div class="cta"><button class="gold" type="button" id="cta-find">Find a game</button><button class="line" type="button" id="cta-host">Host a game</button></div>
+  <p>Run the court anywhere in the US. Every game is checked before it goes live, so you can lace up, join in one click, and get a confirmation email.</p>
+  <div class="cta"><button class="gold" type="button" id="cta-find">Find a game</button><button class="line" type="button" id="cta-host">Host a run</button></div>
 </div></div>
 <div class="how">
-  <div><i>1</i><b>Search</b><span>Pick a ZIP and distance, or browse the map.</span></div>
-  <div><i>2</i><b>Join</b><span>Log in, choose your skill level, and you're in.</span></div>
-  <div><i>3</i><b>Get the email</b><span>We confirm your spot and tell the host.</span></div>
+  <div><i>1</i><b>Scout the court</b><span>Pick a ZIP and distance, or browse the map.</span></div>
+  <div><i>2</i><b>Check in</b><span>Log in, choose your skill level, and you're on the roster.</span></div>
+  <div><i>3</i><b>Game on</b><span>We email your confirmation and tell the host.</span></div>
 </div>
 <div class="ticker" id="ticker" hidden><span class="tlabel">LIVE</span><div class="tmask"><div class="ttrack" id="ttrack"></div></div></div>
 <nav role="tablist">
