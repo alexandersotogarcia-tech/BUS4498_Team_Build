@@ -73,7 +73,7 @@ Hosts submit pickup game listings for a court in any US ZIP code (all 42,341 ZIP
 | N1 Saturday 5v5 | approve (AI), moderator approved, posted to Discord |
 | N2 buy-in pot | approve_with_changes, flag R4 (fee and pot) |
 | N3 late night | approve_with_changes, flag R3 (ends after 22:00) |
-| N4 second game same day | Not yet verified in the correct order. It was first run before N1 was approved, so no memory note existed yet and the AI approved it. The memory note is saved when the moderator approves N1, so re-run N1 (approve) and then N4. |
+| N4 second game same day | reject (AI), flag R7 (host already has an approved game that day); the host memory list showed the N1 approval note. Verified 2026-12-03 after reset, N1 approved first. |
 | N5 vague description | needs_info, agent asked how teams are picked and what to bring |
 | E1 missing fields | incomplete: host_email, game_date |
 | E2 duplicate of N1 | duplicate, blocked |
