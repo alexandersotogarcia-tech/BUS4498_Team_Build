@@ -1,6 +1,6 @@
 // AM·PM Hoops: backend (Supabase Edge Function, Deno).
 // Secrets (set in Supabase Secrets, never in the repo):
-//   ANTHROPIC_API_KEY, MODERATOR_PIN, DISCORD_WEBHOOK_URL (optional), RESEND_API_KEY (optional), EMAIL_FROM (optional), SKILL_BASE_URL, MODEL (optional)
+//   ANTHROPIC_API_KEY, MODERATOR_PIN, MODERATOR_EMAILS (optional), DISCORD_WEBHOOK_URL (optional), RESEND_API_KEY (optional), EMAIL_FROM (optional), SKILL_BASE_URL, MODEL (optional)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   announcementText,
@@ -41,9 +41,10 @@ Deno.serve(async (req) => {
       case "join": return json(await join(body));
       case "mygames": return json(await myGames(body.access_token));
       case "match": return json(await match(body));
-      case "list": return json(await list(body.pin));
+      case "whoami": return json({ moderator: await isModerator(body.access_token) });
+      case "list": return json(await list(body));
       case "decide": return json(await decide(body));
-      case "memory": return json(await memory(body.pin, body.host_email));
+      case "memory": return json(await memory(body, body.host_email));
       default: return json({ error: "Unknown action" }, 400);
     }
   } catch (e) {
@@ -55,8 +56,18 @@ class HttpError extends Error {
   constructor(message: string, public status = 400) { super(message); }
 }
 
-function checkPin(pin: string) {
-  if (!pin || pin !== Deno.env.get("MODERATOR_PIN")) throw new HttpError("Moderator passcode is wrong.", 401);
+// Moderators: a logged-in account whose email is in MODERATOR_EMAILS (comma separated), or the shared PIN as a fallback.
+async function isModerator(token?: string): Promise<boolean> {
+  if (!token) return false;
+  const list = (Deno.env.get("MODERATOR_EMAILS") ?? "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+  if (!list.length) return false;
+  try { const p = await playerFrom(token); return list.includes(p.email); } catch (_e) { return false; }
+}
+async function checkMod(b: { pin?: string; access_token?: string }) {
+  const pin = Deno.env.get("MODERATOR_PIN");
+  if (b.pin && pin && b.pin === pin) return;
+  if (await isModerator(b.access_token)) return;
+  throw new HttpError("Moderator passcode is wrong.", 401);
 }
 
 const LIVE = ["approved", "approved_not_posted"];
@@ -261,8 +272,8 @@ function nearestPicks(open: any[]) {
   return [...open].sort((a, b) => (a.miles ?? 0) - (b.miles ?? 0)).slice(0, 3).map((g) => ({ game: g, reason: "Nearest open game." }));
 }
 
-async function list(pin: string) {
-  checkPin(pin);
+async function list(b: { pin?: string; access_token?: string }) {
+  await checkMod(b);
   const { data: games } = await sb.from("games").select("*").order("created_at", { ascending: false }).limit(50);
   const out = [];
   for (const g of games ?? []) {
@@ -275,8 +286,8 @@ async function list(pin: string) {
   return { games: out };
 }
 
-async function memory(pin: string, hostEmail?: string) {
-  checkPin(pin);
+async function memory(b: { pin?: string; access_token?: string }, hostEmail?: string) {
+  await checkMod(b);
   let q = sb.from("host_memory").select("*").order("created_at", { ascending: false }).limit(50);
   if (hostEmail) q = q.eq("host_email", hostEmail.trim().toLowerCase());
   const { data } = await q;
@@ -284,8 +295,8 @@ async function memory(pin: string, hostEmail?: string) {
 }
 
 // Human checkpoint: nothing is posted until the moderator approves, edits, or rejects here.
-async function decide(b: { pin: string; game_id: string; decision: string; note?: string; max_players?: number; announcement?: string }) {
-  checkPin(b.pin);
+async function decide(b: { pin?: string; access_token?: string; game_id: string; decision: string; note?: string; max_players?: number; announcement?: string }) {
+  await checkMod(b);
   if (!["approve", "edit", "reject"].includes(b.decision)) throw new HttpError("Decision must be approve, edit, or reject.");
   const { data: g } = await sb.from("games").select("*").eq("id", b.game_id).single();
   if (!g) throw new HttpError("Listing not found.", 404);

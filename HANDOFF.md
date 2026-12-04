@@ -97,3 +97,7 @@ After a moderator approves, edits, or rejects a listing, the backend emails the 
 - Emails (Resend): the player gets a join confirmation, and the host gets "X joined your game". A failed email never undoes a signup; the page shows "Email not sent: ..." instead.
 - Setup: Supabase -> Authentication -> Sign In / Providers -> Email: turn **Confirm email OFF** for the demo (the built-in confirmation emails are rate limited). Add `RESEND_API_KEY` in Edge Functions Secrets and redeploy the `agent` function.
 - Resend free plan only delivers to the email on your Resend account. For the demo, sign up with that email.
+
+## Moderator accounts
+- Moderators can log in with a normal account instead of typing the shared PIN. Set the secret `MODERATOR_EMAILS` (comma-separated emails, for example `a@x.com,b@y.com`) in Supabase Edge Functions Secrets. When a logged-in user's email is on that list, the Moderator tab appears and no passcode is needed. The server checks the login on every moderator action (`list`, `decide`, `memory`).
+- The PIN still works as a fallback (open the site with `#moderator`). Other users never see the tab, and cannot approve anything.

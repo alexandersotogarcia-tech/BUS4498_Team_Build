@@ -319,8 +319,9 @@
   </section>
 
   <section id="panel-mod" hidden>
-    <label for="pin">Moderator passcode</label>
-    <input id="pin" type="password" autocomplete="new-password" name="mod-pass">
+    <p id="mod-who" class="hint" hidden>You are signed in as a moderator. No passcode needed.</p>
+    <div id="mod-pin-row"><label for="pin">Moderator passcode</label>
+    <input id="pin" type="password" autocomplete="new-password" name="mod-pass"></div>
     <button class="primary" id="load-btn" type="button">Load listings</button>
     <button class="secondary" id="mem-btn" type="button">Show host memory</button>
     <div id="mod-msg" class="result" hidden></div>
@@ -376,7 +377,7 @@ async function api(action, payload = {}) {
   const res = await fetch(cfg.FUNCTION_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: cfg.ANON_KEY, Authorization: "Bearer " + cfg.ANON_KEY },
-    body: JSON.stringify({ action, ...(auth.token() && (action === "join" || action === "mygames") ? { access_token: auth.token() } : {}), ...payload }),
+    body: JSON.stringify({ action, ...(auth.token() && ["join","mygames","list","memory","decide","whoami"].includes(action) ? { access_token: auth.token() } : {}), ...payload }),
   });
   const data = await res.json().catch(() => ({ error: "Unreadable response" }));
   if (!res.ok || data.error) throw new Error(data.error || "Request failed (" + res.status + ")");
@@ -450,11 +451,22 @@ $("auth-form").addEventListener("submit", async (e) => {
   } catch (err) { show($("auth-msg"), /confirm/i.test(err.message) ? "Check your email to confirm your account, then log in." : err.message, "bad"); }
   finally { $("auth-go").disabled = false; }
 });
+async function checkModerator() {
+  window.__isMod = false;
+  if (DEMO_MODE || !auth.session()) return;
+  try { const d = await api("whoami"); window.__isMod = !!d.moderator; } catch (e) {}
+  if (window.__isMod) {
+    $("tab-mod").hidden = false;
+    $("mod-pin-row").hidden = true; $("mod-who").hidden = false;
+  }
+}
 function renderAuth() {
   const s = DEMO_MODE ? null : auth.session();
   $("who").textContent = s ? "Hi, " + s.name : "";
   $("btn-login").hidden = $("btn-signup").hidden = !!s; $("btn-logout").hidden = !s; $("tab-mine").hidden = !s;
   if (DEMO_MODE) $("topbar").hidden = true;
+  if (!s) { window.__isMod = false; $("mod-pin-row").hidden = false; $("mod-who").hidden = true; if (location.hash.toLowerCase() !== "#moderator") $("tab-mod").hidden = true; }
+  else checkModerator();
 }
 async function loadMine() {
   const box = $("mine-list");
