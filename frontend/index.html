@@ -440,7 +440,13 @@ function resolvePlace(q) {
   let st = ""; if (m.length > 1 && /^[a-z]{2}$/.test(m[m.length - 1])) st = m.pop().toUpperCase();
   const city = m.join(" ");
   const hits = Object.entries(Z).filter(([, v]) => String(v[2]).toLowerCase() === city && (!st || v[3] === st));
-  return hits.length ? hits[0][0] : null;
+  if (!hits.length) return null;
+  // Same city name in several states (Austin PA vs Austin TX): take the state with the most ZIP codes (the bigger city),
+  // then the ZIP closest to the middle of that city.
+  const byState = {}; hits.forEach(([z, v]) => (byState[v[3]] = byState[v[3]] || []).push([z, v]));
+  const grp = Object.values(byState).sort((x, y) => y.length - x.length)[0];
+  const la = grp.reduce((t, [, v]) => t + v[0], 0) / grp.length, lo = grp.reduce((t, [, v]) => t + v[1], 0) / grp.length;
+  return grp.sort((x, y) => dist(la, lo, x[1][0], x[1][1]) - dist(la, lo, y[1][0], y[1][1]))[0][0];
 }
 async function mapSearch(zip, radius) {
   $("f-zip").value = zip; $("f-zip").dispatchEvent(new Event("input")); $("f-radius").value = String(radius); $("f-state").value = "";
