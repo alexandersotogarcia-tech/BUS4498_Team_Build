@@ -382,8 +382,10 @@
 .how div{background:rgba(12,16,22,.6)!important;border:1px solid rgba(255,255,255,.1)!important;color:#e9eef2!important;backdrop-filter:blur(8px)}.how div b,.how div span{color:#e9eef2!important}
 #sitebar{background:rgba(8,10,14,.35);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
 .how{max-width:900px;margin:0 auto 36px;opacity:.9}
-.req{background:rgba(12,16,22,.62);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);border-radius:6px;box-shadow:none}
-.req:hover{border-color:rgba(255,255,255,.28)}
+.req{background:#fff!important;backdrop-filter:none;border:1px solid #d5dde3;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.08);color:#1a1f26}
+.req:hover{border-color:#9fb0bd}
+.req p,.req .hint,.req label{color:#2f3a44!important;opacity:1!important}
+.req .hint{color:#4a5864!important}
 .hero .box{animation:none}.hero h2,.hero p,.hero .cta,.hero .kicker{animation:rise .8s ease both}.hero p{animation-delay:.12s}.hero .cta{animation-delay:.24s}
 @media (max-width:700px){.hero .box{min-height:calc(100svh - 190px)}.hero .cta button{min-width:0;flex:1 1 140px}}
 </style>
@@ -530,7 +532,7 @@
   <p>Free pickup basketball. A class project by Cal Poly SLO students (BUS 4498). Games marked "(sample)" are demo data.</p>
 </footer>
 <dialog id="legal"><div id="legal-body"></div><div class="actions"><button class="primary" type="button" id="legal-close" style="margin:0">Close</button></div></dialog>
-<script src="config.js?v=27"></script>
+<script src="config.js?v=28"></script>
 <script src="demo.js?v=18"></script>
 <script>
 const $ = (id) => document.getElementById(id);
