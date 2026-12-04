@@ -193,6 +193,22 @@
   .req { animation:rise .45s ease both; } .req:nth-child(2) { animation-delay:.05s; } .req:nth-child(3) { animation-delay:.1s; } .req:nth-child(4) { animation-delay:.15s; } .req:nth-child(5) { animation-delay:.2s; }
   .tlabel { animation:pulseb 2s ease-in-out infinite; } @keyframes pulseb { 50% { filter:brightness(1.25); } }
   @media (prefers-reduced-motion:reduce) { .hero .dribble .ballwrap, .hero .dribble .ballwrap svg, .hero .dribble .shadow, .hero .float, .hero .float svg, .hero .box, .how div, section, .req, .tlabel { animation:none !important; } }
+
+  /* Top navigation bar (logo left, tabs right) like a booking site */
+  #sitebar { position:sticky; top:0; z-index:50; background:#fff; border-bottom:1px solid var(--line); box-shadow:0 2px 12px rgba(21,71,52,.06); }
+  #sitebar .barin { max-width:1100px; margin:0 auto; padding:10px 24px; display:flex; align-items:center; gap:22px; }
+  #sitebar .brand { font:800 24px/1 Inter,"Segoe UI",system-ui,sans-serif; color:var(--accent); text-decoration:none; white-space:nowrap; letter-spacing:-.01em; }
+  #sitebar .brand .am { color:var(--accent); } #sitebar .brand .pm { color:var(--accent2); } #sitebar .brand .dot { color:#9aa8a0; margin:0 .06em; }
+  #sitebar nav { flex:1; display:flex; justify-content:flex-end; gap:2px; max-width:none; margin:0; padding:0; overflow-x:auto; scrollbar-width:none; }
+  #sitebar nav::-webkit-scrollbar { display:none; }
+  #sitebar nav button { background:transparent; border:0; border-radius:0; box-shadow:none; padding:10px 14px; font:600 15px Inter,"Segoe UI",system-ui,sans-serif; color:#2d6a8f; white-space:nowrap; position:relative; }
+  #sitebar nav button:hover { background:transparent; color:var(--accent); }
+  #sitebar nav button[aria-selected="true"] { background:transparent; color:var(--accent); box-shadow:none; }
+  #sitebar nav button[aria-selected="true"]::after { content:""; position:absolute; left:14px; right:14px; bottom:3px; height:3px; border-radius:3px; background:var(--ball); }
+  #sitebar #topbar { max-width:none; margin:0; padding:0; flex:0 0 auto; }
+  .hero { margin-top:18px; }
+  main section { border-radius:12px; }
+  @media (max-width:820px) { #sitebar .barin { flex-wrap:wrap; gap:6px 12px; } #sitebar nav { order:3; flex:1 0 100%; justify-content:flex-start; } }
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -201,17 +217,22 @@
 <div id="hof" aria-hidden="true">
 <div class="ox" style="--dx:42vw;--t:12s"><div class="oy" style="--dy:30vh;--t:12s"><div class="ball" style="--s:300px;opacity:0.34"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg1" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffb066" stop-opacity=".95"/><stop offset=".55" stop-color="#ff6a1a" stop-opacity=".75"/><stop offset="1" stop-color="#7a2300" stop-opacity=".9"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#bg1)"/><g fill="none" stroke="#1a0a00" stroke-width="3.2" stroke-linecap="round"><circle cx="100" cy="100" r="94"/><path d="M100 6V194M6 100H194"/><path d="M36 28C62 62 62 138 36 172"/><path d="M164 28C138 62 138 138 164 172"/></g></svg></div></div></div><div class="ox" style="--dx:46vw;--t:8s"><div class="oy" style="--dy:-38vh;--t:8s"><div class="ball" style="--s:170px;opacity:0.26"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg2" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffb066" stop-opacity=".95"/><stop offset=".55" stop-color="#ff6a1a" stop-opacity=".75"/><stop offset="1" stop-color="#7a2300" stop-opacity=".9"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#bg2)"/><g fill="none" stroke="#1a0a00" stroke-width="3.2" stroke-linecap="round"><circle cx="100" cy="100" r="94"/><path d="M100 6V194M6 100H194"/><path d="M36 28C62 62 62 138 36 172"/><path d="M164 28C138 62 138 138 164 172"/></g></svg></div></div></div><div class="ox" style="--dx:34vw;--t:6s"><div class="oy" style="--dy:44vh;--t:6s"><div class="ball" style="--s:110px;opacity:0.22"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg3" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffb066" stop-opacity=".95"/><stop offset=".55" stop-color="#ff6a1a" stop-opacity=".75"/><stop offset="1" stop-color="#7a2300" stop-opacity=".9"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#bg3)"/><g fill="none" stroke="#1a0a00" stroke-width="3.2" stroke-linecap="round"><circle cx="100" cy="100" r="94"/><path d="M100 6V194M6 100H194"/><path d="M36 28C62 62 62 138 36 172"/><path d="M164 28C138 62 138 138 164 172"/></g></svg></div></div></div><div class="ox" style="--dx:38vw;--t:15s"><div class="oy" style="--dy:-26vh;--t:15s"><div class="ball" style="--s:220px;opacity:0.28"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg4" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffb066" stop-opacity=".95"/><stop offset=".55" stop-color="#ff6a1a" stop-opacity=".75"/><stop offset="1" stop-color="#7a2300" stop-opacity=".9"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#bg4)"/><g fill="none" stroke="#1a0a00" stroke-width="3.2" stroke-linecap="round"><circle cx="100" cy="100" r="94"/><path d="M100 6V194M6 100H194"/><path d="M36 28C62 62 62 138 36 172"/><path d="M164 28C138 62 138 138 164 172"/></g></svg></div></div></div><div class="ox" style="--dx:48vw;--t:5s"><div class="oy" style="--dy:40vh;--t:5s"><div class="ball" style="--s:80px;opacity:0.2"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg5" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffb066" stop-opacity=".95"/><stop offset=".55" stop-color="#ff6a1a" stop-opacity=".75"/><stop offset="1" stop-color="#7a2300" stop-opacity=".9"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#bg5)"/><g fill="none" stroke="#1a0a00" stroke-width="3.2" stroke-linecap="round"><circle cx="100" cy="100" r="94"/><path d="M100 6V194M6 100H194"/><path d="M36 28C62 62 62 138 36 172"/><path d="M164 28C138 62 138 138 164 172"/></g></svg></div></div></div><div class="ox" style="--dx:30vw;--t:10s"><div class="oy" style="--dy:-34vh;--t:10s"><div class="ball" style="--s:140px;opacity:0.24"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg6" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffb066" stop-opacity=".95"/><stop offset=".55" stop-color="#ff6a1a" stop-opacity=".75"/><stop offset="1" stop-color="#7a2300" stop-opacity=".9"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#bg6)"/><g fill="none" stroke="#1a0a00" stroke-width="3.2" stroke-linecap="round"><circle cx="100" cy="100" r="94"/><path d="M100 6V194M6 100H194"/><path d="M36 28C62 62 62 138 36 172"/><path d="M164 28C138 62 138 138 164 172"/></g></svg></div></div></div>
 </div>
-<div id="topbar"><span id="who"></span><button class="ghost" id="btn-login" type="button">Log in</button><button class="solid" id="btn-signup" type="button">Sign up</button><button class="ghost" id="btn-logout" type="button" hidden>Log out</button></div>
-<header>
-  <h1><svg class="bball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e8590c"/><g fill="none" stroke="#3b1a08" stroke-width="3.2" stroke-linecap="round"><path d="M50 4v92M4 50h92"/><path d="M17 17c20 18 20 48 0 66M83 17c-20 18-20 48 0 66"/></g></svg><span class="am">AM</span><span class="dot">·</span><span class="pm">PM</span> Hoops</h1>
-  <p class="tagline">Pickup basketball, any time, anywhere in the US.</p>
-  <p class="cp">Built by Cal Poly SLO students · San Luis Obispo, CA</p>
-  <p>Find a pickup game near you, or host one. Every new game is checked against our Court Rules, and a moderator makes the final call before it goes live.</p>
-</header>
+<div id="sitebar"><div class="barin">
+  <a class="brand" href="#" onclick="event.preventDefault();document.getElementById('tab-find').click();window.scrollTo({top:0,behavior:'smooth'})"><svg class="bball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e8590c"/><g fill="none" stroke="#3b1a08" stroke-width="3.2" stroke-linecap="round"><path d="M50 4v92M4 50h92"/><path d="M17 17c20 18 20 48 0 66M83 17c-20 18-20 48 0 66"/></g></svg><span class="am">AM</span><span class="dot">·</span><span class="pm">PM</span> Hoops</a>
+  <nav role="tablist">
+  <button role="tab" id="tab-find" aria-selected="true">Find a game</button>
+  <button role="tab" id="tab-map" aria-selected="false">Map</button>
+  <button role="tab" id="tab-host" aria-selected="false">Host a game</button>
+  <button role="tab" id="tab-mine" aria-selected="false" hidden>My games</button>
+  <button role="tab" id="tab-status" aria-selected="false">Listing status</button>
+  <button role="tab" id="tab-mod" aria-selected="false" hidden>Moderator</button>
+</nav>
+  <div id="topbar"><span id="who"></span><button class="ghost" id="btn-login" type="button">Log in</button><button class="solid" id="btn-signup" type="button">Sign up</button><button class="ghost" id="btn-logout" type="button" hidden>Log out</button></div>
+</div></div>
 <div class="hero"><div class="box">
   <div class="dribble" aria-hidden="true"><div class="ballwrap"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e8590c"/><g fill="none" stroke="#3b1a08" stroke-width="3.2" stroke-linecap="round"><path d="M50 4v92M4 50h92"/><path d="M17 17c20 18 20 48 0 66M83 17c-20 18-20 48 0 66"/></g></svg></div><div class="shadow"></div></div>
   <div class="float f1" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e8590c"/><g fill="none" stroke="#3b1a08" stroke-width="3.2" stroke-linecap="round"><path d="M50 4v92M4 50h92"/><path d="M17 17c20 18 20 48 0 66M83 17c-20 18-20 48 0 66"/></g></svg></div><div class="float f2" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e8590c"/><g fill="none" stroke="#3b1a08" stroke-width="3.2" stroke-linecap="round"><path d="M50 4v92M4 50h92"/><path d="M17 17c20 18 20 48 0 66M83 17c-20 18-20 48 0 66"/></g></svg></div>
-  <span class="kicker">Tip-off near you</span>
+  <span class="kicker">Tip-off near you · Built by Cal Poly SLO students</span>
   <h2>Find your next pickup game.</h2>
   <p>Run the court anywhere in the US. Every game is checked before it goes live, so you can lace up, join in one click, and get a confirmation email.</p>
   <div class="cta"><button class="gold" type="button" id="cta-find">Find a game</button><button class="line" type="button" id="cta-host">Host a run</button></div>
@@ -222,14 +243,7 @@
   <div><i>3</i><b>Game on</b><span>We email your confirmation and tell the host.</span></div>
 </div>
 <div class="ticker" id="ticker" hidden><span class="tlabel">LIVE</span><div class="tmask"><div class="ttrack" id="ttrack"></div></div></div>
-<nav role="tablist">
-  <button role="tab" id="tab-find" aria-selected="true">Find a game</button>
-  <button role="tab" id="tab-map" aria-selected="false">Map</button>
-  <button role="tab" id="tab-host" aria-selected="false">Host a game</button>
-  <button role="tab" id="tab-mine" aria-selected="false" hidden>My games</button>
-  <button role="tab" id="tab-status" aria-selected="false">Listing status</button>
-  <button role="tab" id="tab-mod" aria-selected="false" hidden>Moderator</button>
-</nav>
+
 <main>
   <section id="panel-find">
     <div class="match">
