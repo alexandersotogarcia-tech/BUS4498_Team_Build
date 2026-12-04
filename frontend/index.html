@@ -366,6 +366,27 @@
 </style>
 <meta name="theme-color" content="#0f2a1f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2746%27 fill=%27%23e8590c%27/%3E%3Cg fill=%27none%27 stroke=%27%233b1a08%27 stroke-width=%274%27%3E%3Cpath d=%27M50 4v92M4 50h92%27/%3E%3Cpath d=%27M17 17c20 18 20 48 0 66M83 17c-20 18-20 48 0 66%27/%3E%3C/g%3E%3C/svg%3E">
+<style id="minimal">
+/* Minimal, full-screen first view. Appended last so it overrides earlier layers. */
+.hero{max-width:none;margin:0;padding:0}
+.hero .box{min-height:calc(100svh - 150px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-radius:0;background:transparent!important;box-shadow:none!important;border:0;padding:40px 24px}
+.hero .box::before,.hero .dribble,.hero .float{display:none!important}
+.hero .kicker{background:none!important;border:0!important;letter-spacing:.28em;text-transform:uppercase;font-size:11px;color:rgba(255,255,255,.7)!important}
+.hero h2{font-weight:500;font-size:clamp(34px,7vw,76px);line-height:1.04;letter-spacing:.02em;text-transform:none;margin:8px 0 14px;text-shadow:0 2px 30px rgba(0,0,0,.55)}
+.hero p{max-width:520px;margin:0 auto 28px;color:rgba(255,255,255,.78);font-size:17px;font-weight:300}
+.hero .cta{justify-content:center}
+.hero .cta button{min-width:170px;padding:13px 26px;border-radius:4px;font-weight:600;letter-spacing:.06em;text-transform:none}
+.hero .cta .gold{background:#ff7a1a;color:#111}
+.hero .cta .line{background:rgba(20,20,20,.35);border:1px solid rgba(255,255,255,.7);backdrop-filter:blur(6px)}
+#sitebar .brand,#sitebar nav button,#sitebar #who,#sitebar .ghost{color:#f2f5f7!important}#sitebar .brand *{color:#f2f5f7!important}#sitebar .brand .pm,#sitebar .brand b,#sitebar .brand em{color:#ff9a3c!important}#sitebar .brand svg *{color:initial!important}
+.how div{background:rgba(12,16,22,.6)!important;border:1px solid rgba(255,255,255,.1)!important;color:#e9eef2!important;backdrop-filter:blur(8px)}.how div b,.how div span{color:#e9eef2!important}
+#sitebar{background:rgba(8,10,14,.35);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+.how{max-width:900px;margin:0 auto 36px;opacity:.9}
+.req{background:rgba(12,16,22,.62);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);border-radius:6px;box-shadow:none}
+.req:hover{border-color:rgba(255,255,255,.28)}
+.hero .box{animation:none}.hero h2,.hero p,.hero .cta,.hero .kicker{animation:rise .8s ease both}.hero p{animation-delay:.12s}.hero .cta{animation-delay:.24s}
+@media (max-width:700px){.hero .box{min-height:calc(100svh - 190px)}.hero .cta button{min-width:0;flex:1 1 140px}}
+</style>
 </head>
 <body>
 <div id="hof" aria-hidden="true"></div>
@@ -509,7 +530,7 @@
   <p>Free pickup basketball. A class project by Cal Poly SLO students (BUS 4498). Games marked "(sample)" are demo data.</p>
 </footer>
 <dialog id="legal"><div id="legal-body"></div><div class="actions"><button class="primary" type="button" id="legal-close" style="margin:0">Close</button></div></dialog>
-<script src="config.js?v=25"></script>
+<script src="config.js?v=26"></script>
 <script src="demo.js?v=18"></script>
 <script>
 const $ = (id) => document.getElementById(id);
