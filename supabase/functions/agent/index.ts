@@ -173,9 +173,12 @@ async function find(b: { skill_level?: string; game_date?: string; zip?: string;
   const keys = [...new Set((games ?? []).map((g) => courtKey(g)))];
   const hereBy: Record<string, number> = {};
   const rateBy: Record<string, { sum: number; n: number }> = {};
+  const goingBy: Record<string, string[]> = {};
   if (ids.length) {
     const { data: ci } = await sb.from("checkins").select("game_id").in("game_id", ids);
     for (const r of ci ?? []) hereBy[r.game_id] = (hereBy[r.game_id] ?? 0) + 1;
+    const { data: so } = await sb.from("signups").select("game_id,player_name").in("game_id", ids).order("created_at");
+    for (const r of so ?? []) { const first = String(r.player_name ?? "").trim().split(/\s+/)[0]; if (first) (goingBy[r.game_id] ??= []).push(first.slice(0, 20)); }
     const { data: rt } = await sb.from("ratings").select("court_key,stars").in("court_key", keys);
     for (const r of rt ?? []) { const x = (rateBy[r.court_key] ??= { sum: 0, n: 0 }); x.sum += r.stars; x.n++; }
   }
@@ -191,7 +194,7 @@ async function find(b: { skill_level?: string; game_date?: string; zip?: string;
     const { lat: _a, lon: _b, ...pub } = g;
     const rt = rateBy[courtKey(g)];
     out.push({ ...pub, miles: miles === null ? null : Math.round(miles), spots_open: spotsOpen(g.max_players, g.players_committed, count ?? 0),
-      here: hereBy[g.id] ?? 0, rating_avg: rt ? Math.round((rt.sum / rt.n) * 10) / 10 : null, rating_n: rt?.n ?? 0 });
+      going: (goingBy[g.id] ?? []).slice(0, 8), here: hereBy[g.id] ?? 0, rating_avg: rt ? Math.round((rt.sum / rt.n) * 10) / 10 : null, rating_n: rt?.n ?? 0 });
   }
   if (origin) out.sort((a, b) => (a.miles ?? 0) - (b.miles ?? 0));
   return { games: out.slice(0, 200) };
