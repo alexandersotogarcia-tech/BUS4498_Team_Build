@@ -320,6 +320,10 @@
   main section { position:relative; }
   main section::after { content:""; position:absolute; left:0; right:0; top:0; height:2px; background:linear-gradient(90deg,transparent,#00b36b,#e8a800,#00b36b,transparent); background-size:300% 100%; animation:neonFlow 5s linear infinite; pointer-events:none; }
   .how > *:hover, .match:hover { box-shadow:0 0 0 1px var(--neon),0 0 22px rgba(0,179,107,.35); transform:translateY(-3px); transition:.2s; }
+  /* Night-court hero photo */
+  #hof .hero .box, .hero .box { background:linear-gradient(90deg,rgba(6,12,40,.86) 0%,rgba(6,12,40,.55) 55%,rgba(6,12,40,.15) 100%),url(court-night.jpg) center 62%/cover no-repeat !important; min-height:250px; }
+  .hero .box::before { display:none; }
+  .hero p { color:#dbe7ff; }
   @media (prefers-reduced-motion:reduce) { body::after, .hero h2, .hero .kicker, .hero h2::after, main section::after { animation:none !important; } }
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
