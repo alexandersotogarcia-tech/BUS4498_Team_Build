@@ -597,7 +597,7 @@ async function runReview(gameId: string) {
         "anthropic-version": "2023-06-01",
         "content-type": "application/json",
       },
-      body: JSON.stringify({ model, max_tokens: 700, system, messages: [{ role: "user", content: prompt }] }),
+      body: JSON.stringify({ model, max_tokens: 1400, system, messages: [{ role: "user", content: prompt }] }),
       signal: AbortSignal.timeout(60_000),
     });
     if (!res.ok) throw new Error(`AI service returned ${res.status}`);
