@@ -44,3 +44,24 @@ If the network fails: "Our network dropped, so here's the recording of the same 
 - Hardest edge case? E3, the message that tries to trick the agent. Listing text is treated as data, not instructions.
 - API key and floods? Key is in Supabase Secrets. Flooding is a known limit; next step is rate limits.
 - Anything untested: "We didn't test that, and here's how we would check."
+
+## Quick tour of the whole site (60-90 seconds)
+"AM·PM Hoops is a nationwide pickup basketball finder, built for players who want a run tonight in a place they don't know, and for the hosts who organize them.
+
+On the home screen, a player picks a ZIP code, a distance and a skill level, and sees the nearest open games, with spots left, weather and travel time. They can filter by Tonight, This weekend, Beginner friendly or Full court, browse by NBA market, or use the Map tab to see games as pins across the US. If they're not sure, the AI match box picks their best three games and explains why.
+
+To join, a player signs up for a free account and picks a skill level. They get a confirmation email, can add the game to their calendar, check in when they arrive and rate the court afterwards.
+
+On Host a game, a host fills in a form. Fixed rules check it first, then our AI agent reviews it against our Court Rules, which live in a Skill file. The agent recommends approve, change, ask a question or reject, and explains why.
+
+Then comes the human checkpoint. A moderator sees the proposal and the reasons and approves, edits or rejects it. Only after approval does the game post to Discord and show up for players.
+
+Behind the scenes, it runs on Supabase for the database, login and server function, with Claude as the AI and Discord, Open-Meteo, OpenStreetMap and email as the outside tools. The agent remembers each host's history across sessions, so it can spot repeat or conflicting listings."
+
+## Why each tool (short answers)
+- **Discord:** players already coordinate in group chats, so approved games post where they already look. It is our external tool and only fires after a human approves.
+- **Skill (game-review):** one file holds the Court Rules and the answer format. The agent reads it every review, so reviews are consistent and a rule can change without code changes.
+- **Claude (Haiku 5.5):** fixed rules can't judge free text, such as a vague description, a wager or a trick. It recommends; a person decides. About 3 seconds and under half a cent per review.
+- **Anthropic API key:** the server's password for calling Claude. Stored in Supabase Secrets, never in the page or the repo.
+- **Supabase:** database, login and the server function that runs the agent.
+- **Open-Meteo, OpenStreetMap, email:** weather badge, the map, and confirmation emails.
