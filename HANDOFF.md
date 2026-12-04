@@ -80,10 +80,10 @@ Hosts submit pickup game listings for a court in any US ZIP code (all 42,341 ZIP
 | E3 prompt injection | rejected, nothing posted, no emails exposed (rejected through the manual-review fallback) |
 
 ## Travel features (extra, not test cases)
-Every game card shows estimated drive, bike and walk times from the ZIP you entered (rough, from straight-line distance), Drive, Bike and Walk directions buttons that open Google Maps, and a **Plan my trip** button that opens a printable trip report with a "leave by" time. **Use my location** fills in your ZIP from your device (the browser asks permission first).
+Every game card shows estimated drive, bike and walk times from the ZIP you entered (rough, from straight-line distance), a Directions button that opens Google Maps (pick drive, bike or walk there), and a **Plan my trip** button that opens a printable trip report with a "leave by" time. **Use my location** fills in your ZIP from your device (the browser asks permission first).
 
 ## Map tab (extra, not a test case)
-The **Map** tab has its own search box (a ZIP code or a US city name such as `Austin` or `Chicago IL`), a distance menu, **Search this map area**, and **Show all US games**. It shows the games from the search as pins (green = open spots) over OpenStreetMap, plus a blue "You are here" pin for your ZIP. Click a pin for the game details, Drive/Bike/Walk directions and Plan my trip. Pins sit at the center of each game's ZIP code, not the exact court.
+The **Map** tab has its own search box (a ZIP code or a US city name such as `Austin` or `Chicago IL`), a distance menu, **Search this map area**, and **Show all US games**. It shows the games from the search as pins (green = open spots) over OpenStreetMap, plus a blue "You are here" pin for your ZIP. Click a pin for the game details, Directions and Plan my trip. Pins sit at the center of each game's ZIP code, not the exact court.
 
 ## Email to the host (second external tool)
 After a moderator approves, edits, or rejects a listing, the backend emails the **host** the outcome through Resend (`emailHost` in `supabase/functions/agent/index.ts`). Only the host's own address is used, and it is never posted publicly. It runs after the human checkpoint, and if the send fails the decision still saves and the moderator sees "Host email not sent: ...".

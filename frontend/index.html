@@ -53,9 +53,6 @@
   h2.conf { font-size:20px; margin:26px 0 0; color:var(--accent); } h3.div { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:14px 0 0; }
   .note { font-size:12px; color:var(--mute); margin-top:18px; }
   #hof { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; user-select:none; background:linear-gradient(180deg,#f6f7f9 0%,#fbeee6 100%); }
-  #hof .row { white-space:nowrap; font:800 44px/1.15 Georgia,"Times New Roman",serif; letter-spacing:.04em; text-transform:uppercase; color:#d9480f; opacity:.075; transform:rotate(-6deg); margin-left:-80px; }
-  #hof .row:nth-child(even) { color:#1c2430; opacity:.06; margin-left:-260px; }
-  @media (max-width:600px) { #hof .row { font-size:30px; } }
   [hidden] { display:none !important; }
 </style>
 
@@ -66,13 +63,9 @@
   html { background:#f6f8f5; }
   body { background:var(--bg); color:var(--ink); font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; font-size:16px; font-weight:400; }
   html, body { background:transparent; } html { background:#f6f8f5; }
-  #hof .ox, #hof .oy, #hof .ball, #hof .row { display:none !important; }
   #hof { display:block; background:linear-gradient(180deg,#f6f8f5 0%,#fdf1e6 100%); }
-  #hof .row { font:900 64px/1.25 Inter,"Segoe UI",system-ui,sans-serif; letter-spacing:.02em; text-transform:uppercase; color:#e8590c; opacity:.11; animation:drift 70s linear infinite alternate; }
-  #hof .row:nth-child(even) { color:#154734; opacity:.09; animation-duration:90s; animation-direction:alternate-reverse; }
   @keyframes drift { from { translate:-80px 0; } to { translate:80px 0; } }
   #sitebar { background:rgba(255,255,255,.94); backdrop-filter:blur(8px); }
-  @media (prefers-reduced-motion:reduce) { #hof .row { animation:none; } }
   header { padding-top:28px; }
   h1 { font:800 clamp(26px,4.6vw,38px)/1.1 Inter,"Segoe UI",system-ui,sans-serif; letter-spacing:-.01em; color:var(--accent); }
   h1 .am { color:var(--accent); } h1 .pm { color:var(--accent2); } h1 .dot { color:#9aa8a0; margin:0 .08em; }
@@ -226,38 +219,12 @@
   @media (max-width:820px) { #sitebar .barin { flex-wrap:wrap; gap:6px 12px; } #sitebar nav { order:3; flex:1 0 100%; justify-content:flex-start; } }
 
   /* Generic player silhouettes (original drawings, not real people) */
-  #hof .sil { position:absolute; width:170px; opacity:.22; }
-  #hof .sil svg { width:100%; height:auto; display:block; }
-  #hof .s1 { left:1.5%; top:30%; color:#154734; animation:bob1 3.2s ease-in-out infinite; }
-  #hof .s2 { right:1.5%; top:46%; color:#154734; animation:bob2 4.2s ease-in-out infinite; }
-  #hof .s3 { left:3%; bottom:6%; color:#e8590c; width:150px; animation:bob2 3.8s ease-in-out infinite; }
   @keyframes bob1 { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-14px); } }
   @keyframes bob2 { 0%,100% { transform:translateY(0) rotate(-1.5deg); } 50% { transform:translateY(-18px) rotate(1.5deg); } }
-  @media (max-width:1180px) { #hof .sil { display:none; } }
-  @media (prefers-reduced-motion:reduce) { #hof .sil { animation:none !important; } }
 
-  /* Generic poster-style player collage (original drawings, no real people, no logos) */
-  .poster { position:relative; max-width:852px; height:300px; margin:0 auto 22px; border-radius:16px; overflow:hidden; background:radial-gradient(ellipse at 50% 20%,#17375a 0%,#0b1f33 55%,#050b14 100%); box-shadow:0 14px 34px rgba(5,11,20,.35); }
-  .poster .flare { position:absolute; left:-70px; top:105px; width:260px; height:70px; background:radial-gradient(ellipse,rgba(255,255,255,.9),rgba(120,190,255,.35) 40%,transparent 70%); filter:blur(6px); }
-  .poster .bokeh { position:absolute; inset:0; background:radial-gradient(circle at 12% 22%,rgba(160,210,255,.35) 0 3px,transparent 4px),radial-gradient(circle at 30% 70%,rgba(160,210,255,.3) 0 4px,transparent 5px),radial-gradient(circle at 62% 18%,rgba(255,255,255,.3) 0 3px,transparent 4px),radial-gradient(circle at 78% 60%,rgba(160,210,255,.3) 0 5px,transparent 6px),radial-gradient(circle at 92% 25%,rgba(255,255,255,.3) 0 3px,transparent 4px),radial-gradient(circle at 47% 88%,rgba(160,210,255,.25) 0 4px,transparent 5px); animation:twinkle 5s ease-in-out infinite; }
   @keyframes twinkle { 50% { opacity:.55; } }
-  .poster .pf { position:absolute; bottom:-8px; filter:drop-shadow(0 0 10px rgba(130,200,255,.55)); animation:pbob 3.4s ease-in-out infinite; }
-  .poster .pf svg { width:100%; height:auto; display:block; }
-  .poster .f1 { left:2%; width:150px; z-index:1; animation-delay:-.4s; } .poster .f2 { left:17%; width:190px; z-index:2; animation-delay:-1.2s; } .poster .f3 { left:36%; width:215px; z-index:4; animation-delay:-.8s; }
-  .poster .f4 { left:55%; width:200px; z-index:3; animation-delay:-2s; } .poster .f5 { left:70%; width:170px; z-index:2; animation-delay:-1.6s; } .poster .f6 { left:84%; width:150px; z-index:1; animation-delay:-2.4s; }
   @keyframes pbob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
-  .poster .ptxt { position:absolute; left:20px; top:16px; z-index:6; color:#fff; } .poster .ptxt b { display:block; font:900 26px/1 Inter,"Segoe UI",system-ui,sans-serif; letter-spacing:.12em; text-shadow:0 2px 14px rgba(0,0,0,.6); } .poster .ptxt span { font:600 14px Inter,sans-serif; color:#cfe3f5; }
-  @media (max-width:700px) { .poster { height:230px; } .poster .f1,.poster .f6 { display:none; } .poster .f2 { left:2%; width:140px; } .poster .f3 { left:28%; width:160px; } .poster .f4 { left:52%; width:150px; } .poster .f5 { left:74%; width:120px; } }
-  @media (prefers-reduced-motion:reduce) { .poster .pf, .poster .bokeh { animation:none; } }
 
-  /* Bolder poster */
-  .poster { height:360px; }
-  .poster::before { content:""; position:absolute; inset:0; background:conic-gradient(from 200deg at 50% -10%,transparent 0 10deg,rgba(150,200,255,.16) 14deg,transparent 22deg,transparent 40deg,rgba(150,200,255,.12) 44deg,transparent 52deg,transparent 70deg,rgba(255,255,255,.1) 74deg,transparent 82deg); pointer-events:none; }
-  .poster::after { content:""; position:absolute; left:0; right:0; bottom:0; height:70px; background:linear-gradient(transparent,rgba(5,11,20,.85)); z-index:5; pointer-events:none; }
-  .poster .pf { filter:drop-shadow(0 0 14px rgba(120,200,255,.8)) drop-shadow(0 0 3px rgba(190,230,255,.9)); }
-  .poster .f1 { width:185px; } .poster .f2 { width:230px; } .poster .f3 { width:265px; } .poster .f4 { width:245px; } .poster .f5 { width:210px; } .poster .f6 { width:185px; }
-  .poster .ptxt b { font-size:32px; } .poster .ptxt span { font-size:15px; }
-  @media (max-width:700px) { .poster { height:270px; } }
 
   /* Futuristic white: clean white surfaces, thin neon lines, HUD corners, techy type */
   :root { --neon:#00b36b; --neon2:#e8a800; --hud:#0f2a1f; }
@@ -311,7 +278,6 @@
   a.soc:hover { background:linear-gradient(135deg,var(--neon),var(--neon2)); box-shadow:none; filter:drop-shadow(0 0 10px rgba(0,179,107,.6)); }
   .faq details { border-radius:2px; border-color:rgba(0,179,107,.3); background:rgba(255,255,255,.92); } .faq summary { font-family:Orbitron,sans-serif; font-size:13px; letter-spacing:.04em; }
   dialog#auth { border-radius:4px; border-top:3px solid var(--neon); }
-  .poster { border-radius:4px; box-shadow:0 0 0 1px rgba(0,255,157,.35),0 18px 44px rgba(5,11,20,.35),0 0 40px rgba(0,255,157,.12); } .poster .ptxt b { font-family:Orbitron,sans-serif; letter-spacing:.2em; text-shadow:0 0 16px rgba(0,255,157,.7); }
   #sitebar .brand .am { color:var(--hud); } #sitebar .brand .pm { color:var(--neon2); }
   ::-webkit-scrollbar-thumb { background:linear-gradient(var(--neon),var(--neon2)); }
   /* Futuristic+ : scan line, animated neon borders, hologram heading */
@@ -319,10 +285,6 @@
   @keyframes neonFlow { 0%{background-position:0% 50%} 100%{background-position:300% 50%} }
   @keyframes holo { 0%,100%{text-shadow:0 0 12px rgba(0,179,107,.35),2px 0 0 rgba(232,168,0,.35),-2px 0 0 rgba(0,179,107,.25)} 50%{text-shadow:0 0 22px rgba(0,179,107,.6),-2px 0 0 rgba(232,168,0,.35),2px 0 0 rgba(0,179,107,.25)} }
   @keyframes sweep { 0%{transform:translateX(-120%)} 100%{transform:translateX(120%)} }
-  body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:60; background:linear-gradient(180deg,transparent 0,rgba(0,179,107,.10) 50%,transparent 100%) 0 -120px/100% 120px no-repeat; animation:scanY 7s linear infinite; }
-  .hero h2, .hero .kicker { animation:holo 3.2s ease-in-out infinite; }
-  .hero h2 { position:relative; overflow:hidden; }
-  .hero h2::after { content:""; position:absolute; top:0; bottom:0; width:40%; left:0; background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent); animation:sweep 4.5s ease-in-out infinite; pointer-events:none; }
   #sitebar { border-image:linear-gradient(90deg,#00b36b,#e8a800,#00b36b,#e8a800) 1; border-bottom:2px solid; background-size:300% 100%; }
   main section { position:relative; }
   main section::after { content:""; position:absolute; left:0; right:0; top:0; height:2px; background:linear-gradient(90deg,transparent,#00b36b,#e8a800,#00b36b,transparent); background-size:300% 100%; animation:neonFlow 5s linear infinite; pointer-events:none; }
@@ -395,15 +357,13 @@
   footer.legal button { all:unset; cursor:pointer; padding:10px 6px; color:#fff; text-decoration:underline; text-underline-offset:3px; }
   footer.legal p { margin:0 auto; max-width:560px; }
   #legal { max-width:min(560px,92vw); border:1px solid var(--neon); border-radius:6px; padding:22px; background:#fff; color:#17302a; } #legal h3 { margin-top:0; font-family:Orbitron,sans-serif; letter-spacing:.04em; } #legal::backdrop { background:rgba(5,10,35,.6); }
-  @media (prefers-reduced-motion:reduce) { body::after, .hero h2, .hero .kicker, .hero h2::after, main section::after { animation:none !important; } }
+  @media (prefers-reduced-motion:reduce) { main section::after { animation:none !important; } }
 </style>
 <meta name="theme-color" content="#0f2a1f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2746%27 fill=%27%23e8590c%27/%3E%3Cg fill=%27none%27 stroke=%27%233b1a08%27 stroke-width=%274%27%3E%3Cpath d=%27M50 4v92M4 50h92%27/%3E%3Cpath d=%27M17 17c20 18 20 48 0 66M83 17c-20 18-20 48 0 66%27/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body>
-<div id="hof" aria-hidden="true">
-<div class="ox" style="--dx:42vw;--t:12s"><div class="oy" style="--dy:30vh;--t:12s"><div class="ball" style="--s:300px;opacity:0.34"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg1" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffb066" stop-opacity=".95"/><stop offset=".55" stop-color="#ff6a1a" stop-opacity=".75"/><stop offset="1" stop-color="#7a2300" stop-opacity=".9"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#bg1)"/><g fill="none" stroke="#1a0a00" stroke-width="3.2" stroke-linecap="round"><circle cx="100" cy="100" r="94"/><path d="M100 6V194M6 100H194"/><path d="M36 28C62 62 62 138 36 172"/><path d="M164 28C138 62 138 138 164 172"/></g></svg></div></div></div><div class="ox" style="--dx:46vw;--t:8s"><div class="oy" style="--dy:-38vh;--t:8s"><div class="ball" style="--s:170px;opacity:0.26"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg2" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffb066" stop-opacity=".95"/><stop offset=".55" stop-color="#ff6a1a" stop-opacity=".75"/><stop offset="1" stop-color="#7a2300" stop-opacity=".9"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#bg2)"/><g fill="none" stroke="#1a0a00" stroke-width="3.2" stroke-linecap="round"><circle cx="100" cy="100" r="94"/><path d="M100 6V194M6 100H194"/><path d="M36 28C62 62 62 138 36 172"/><path d="M164 28C138 62 138 138 164 172"/></g></svg></div></div></div><div class="ox" style="--dx:34vw;--t:6s"><div class="oy" style="--dy:44vh;--t:6s"><div class="ball" style="--s:110px;opacity:0.22"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg3" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffb066" stop-opacity=".95"/><stop offset=".55" stop-color="#ff6a1a" stop-opacity=".75"/><stop offset="1" stop-color="#7a2300" stop-opacity=".9"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#bg3)"/><g fill="none" stroke="#1a0a00" stroke-width="3.2" stroke-linecap="round"><circle cx="100" cy="100" r="94"/><path d="M100 6V194M6 100H194"/><path d="M36 28C62 62 62 138 36 172"/><path d="M164 28C138 62 138 138 164 172"/></g></svg></div></div></div><div class="ox" style="--dx:38vw;--t:15s"><div class="oy" style="--dy:-26vh;--t:15s"><div class="ball" style="--s:220px;opacity:0.28"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg4" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffb066" stop-opacity=".95"/><stop offset=".55" stop-color="#ff6a1a" stop-opacity=".75"/><stop offset="1" stop-color="#7a2300" stop-opacity=".9"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#bg4)"/><g fill="none" stroke="#1a0a00" stroke-width="3.2" stroke-linecap="round"><circle cx="100" cy="100" r="94"/><path d="M100 6V194M6 100H194"/><path d="M36 28C62 62 62 138 36 172"/><path d="M164 28C138 62 138 138 164 172"/></g></svg></div></div></div><div class="ox" style="--dx:48vw;--t:5s"><div class="oy" style="--dy:40vh;--t:5s"><div class="ball" style="--s:80px;opacity:0.2"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg5" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffb066" stop-opacity=".95"/><stop offset=".55" stop-color="#ff6a1a" stop-opacity=".75"/><stop offset="1" stop-color="#7a2300" stop-opacity=".9"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#bg5)"/><g fill="none" stroke="#1a0a00" stroke-width="3.2" stroke-linecap="round"><circle cx="100" cy="100" r="94"/><path d="M100 6V194M6 100H194"/><path d="M36 28C62 62 62 138 36 172"/><path d="M164 28C138 62 138 138 164 172"/></g></svg></div></div></div><div class="ox" style="--dx:30vw;--t:10s"><div class="oy" style="--dy:-34vh;--t:10s"><div class="ball" style="--s:140px;opacity:0.24"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg6" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffb066" stop-opacity=".95"/><stop offset=".55" stop-color="#ff6a1a" stop-opacity=".75"/><stop offset="1" stop-color="#7a2300" stop-opacity=".9"/></radialGradient></defs><circle cx="100" cy="100" r="94" fill="url(#bg6)"/><g fill="none" stroke="#1a0a00" stroke-width="3.2" stroke-linecap="round"><circle cx="100" cy="100" r="94"/><path d="M100 6V194M6 100H194"/><path d="M36 28C62 62 62 138 36 172"/><path d="M164 28C138 62 138 138 164 172"/></g></svg></div></div></div>
-</div>
+<div id="hof" aria-hidden="true"></div>
 <div id="sitebar"><div class="barin">
   <a class="brand" href="#" onclick="event.preventDefault();document.getElementById('tab-find').click();window.scrollTo({top:0,behavior:'smooth'})"><svg class="bball" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e8590c"/><g fill="none" stroke="#3b1a08" stroke-width="3.2" stroke-linecap="round"><path d="M50 4v92M4 50h92"/><path d="M17 17c20 18 20 48 0 66M83 17c-20 18-20 48 0 66"/></g></svg><span class="am">AM</span><span class="dot">·</span><span class="pm">PM</span> Hoops</a>
   <nav role="tablist">
@@ -419,8 +379,7 @@
 <div class="ticker" id="ticker" hidden><span class="tlabel"><i class="ldot"></i><span id="livecount">LIVE</span></span><div class="tmask"><div class="ttrack" id="ttrack"></div></div></div>
 <div class="hero"><div class="box">
   <div class="dribble" aria-hidden="true"><div class="ballwrap"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e8590c"/><g fill="none" stroke="#3b1a08" stroke-width="3.2" stroke-linecap="round"><path d="M50 4v92M4 50h92"/><path d="M17 17c20 18 20 48 0 66M83 17c-20 18-20 48 0 66"/></g></svg></div><div class="shadow"></div></div>
-  <div class="float f1" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e8590c"/><g fill="none" stroke="#3b1a08" stroke-width="3.2" stroke-linecap="round"><path d="M50 4v92M4 50h92"/><path d="M17 17c20 18 20 48 0 66M83 17c-20 18-20 48 0 66"/></g></svg></div><div class="float f2" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e8590c"/><g fill="none" stroke="#3b1a08" stroke-width="3.2" stroke-linecap="round"><path d="M50 4v92M4 50h92"/><path d="M17 17c20 18 20 48 0 66M83 17c-20 18-20 48 0 66"/></g></svg></div>
-  <span class="kicker">Tip-off near you · Built by Cal Poly SLO students</span>
+    <span class="kicker">Tip-off near you · Built by Cal Poly SLO students</span>
   <h2 role="heading" aria-level="1">Find your next pickup game.</h2>
   <p>Run the court anywhere in the US. Every game is checked before it goes live, so you can lace up, join in one click, and get a confirmation email.</p>
   <div class="cta"><button class="gold" type="button" id="cta-find">Find a game</button><button class="line" type="button" id="cta-host">Host a run</button></div>
@@ -437,7 +396,6 @@
       <div><label for="f-zip">Your ZIP code (nearest games first)</label><input id="f-zip" inputmode="numeric" maxlength="5" placeholder="e.g. 93407 (Cal Poly)"><div class="hint" id="f-zip-label"></div></div>
       <div><label for="f-radius">Distance</label>
         <select id="f-radius"><option value="10">Within 10 miles</option><option value="25" selected>Within 25 miles</option><option value="50">Within 50 miles</option><option value="100">Within 100 miles</option><option value="250">Within 250 miles</option><option value="0">Anywhere in the US</option></select></div>
-      <div><label for="f-state">State (optional)</label><input id="f-state" maxlength="2" placeholder="e.g. CA" style="text-transform:uppercase"></div>
       <div><label for="f-skill">Your skill level</label>
         <select id="f-skill"><option value="">Any</option><option>beginner</option><option>intermediate</option><option>advanced</option></select></div>
     </div>
@@ -539,7 +497,7 @@
   <p>Free pickup basketball. A class project by Cal Poly SLO students (BUS 4498). Games marked "(sample)" are demo data.</p>
 </footer>
 <dialog id="legal"><div id="legal-body"></div><div class="actions"><button class="primary" type="button" id="legal-close" style="margin:0">Close</button></div></dialog>
-<script src="config.js?v=23"></script>
+<script src="config.js?v=24"></script>
 <script src="demo.js?v=18"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -747,17 +705,6 @@ tabs.forEach((t) => $("tab-" + t).addEventListener("click", () => {
   if (t === "mine") loadMine();
 }));
 
-// Background: a few current players' names as faint text only (no photos, logos or likenesses).
-(function () {
-  const names = [""];
-  const box = document.getElementById("hof");
-  for (let r = 0; r < 14; r++) {
-    const row = document.createElement("div"); row.className = "row";
-    let t = ""; for (let i = 0; i < 12; i++) t += names[(r * 7 + i * 3) % names.length] + "  ·  ";
-    row.textContent = t; box.appendChild(row);
-  }
-})();
-
 // ---------- Find a game (fixed rules): schedule by date, or browse by NBA market ----------
 // Markets: one representative ZIP per NBA team city. Each game is placed in its nearest market.
 // Text only; this site is not affiliated with or endorsed by the NBA.
@@ -873,7 +820,7 @@ function showMap() {
     const ll = [z[0] + n * 0.0018, z[1] + n * 0.0018]; pts.push(ll);
     const wrap = document.createElement("div");
     wrap.innerHTML = `<b>${esc(courtName(g))}</b><br>${esc(fmtDay(g.game_date))} · ${esc(fmtTime(g.start_time))}<br>${esc(g.format)} · ${esc(g.skill_level)} · ${esc(g.age_group)}<br><b>${g.spots_open}</b> of ${g.max_players} spots open<br>
-      <a href="${esc(mapsUrl(g, "driving"))}" target="_blank" rel="noopener noreferrer">Drive</a> · <a href="${esc(mapsUrl(g, "bicycling"))}" target="_blank" rel="noopener noreferrer">Bike</a> · <a href="${esc(mapsUrl(g, "walking"))}" target="_blank" rel="noopener noreferrer">Walk</a> · <a href="#" data-trip="1">Plan my trip</a>`;
+      <a href="${esc(mapsUrl(g, "driving"))}" target="_blank" rel="noopener noreferrer">Directions</a> · <a href="#" data-trip="1">Plan my trip</a>`;
     wrap.querySelector("[data-trip]").addEventListener("click", (e) => { e.preventDefault(); tripReport(g); });
     L.circleMarker(ll, { radius: 9, color: "#ffc61a", weight: 2, fillColor: g.spots_open > 0 ? "#18e08a" : "#888", fillOpacity: 0.85 }).bindPopup(wrap).addTo(mapLayer);
   });
@@ -902,7 +849,7 @@ function resolvePlace(q) {
   return grp.sort((x, y) => dist(la, lo, x[1][0], x[1][1]) - dist(la, lo, y[1][0], y[1][1]))[0][0];
 }
 async function mapSearch(zip, radius) {
-  $("f-zip").value = zip; $("f-zip").dispatchEvent(new Event("input")); $("f-radius").value = String(radius); $("f-state").value = "";
+  $("f-zip").value = zip; $("f-zip").dispatchEvent(new Event("input")); $("f-radius").value = String(radius);
   await findGames(); showMap();
 }
 $("m-go").addEventListener("click", async () => {
@@ -918,7 +865,7 @@ $("m-area").addEventListener("click", async () => {
   if (best) await mapSearch(best, $("m-radius").value);
 });
 $("m-all").addEventListener("click", async () => {
-  $("f-zip").value = ""; $("f-radius").value = "0"; $("f-state").value = ""; await findGames(); showMap();
+  $("f-zip").value = ""; $("f-radius").value = "0"; await findGames(); showMap();
 });
 
 // ---- Feature pack helpers: weather, share card, deep links ----
@@ -985,7 +932,7 @@ function card(g, reason, rank) {
     <div class="badges">${g.here ? `<span class="bdg here"><i></i>${g.here} here now</span>` : ""}${g.rating_n ? `<span class="bdg${g.rating_avg >= 4.5 && g.rating_n >= 3 ? " top" : ""}" title="${g.rating_n} rating${g.rating_n === 1 ? "" : "s"}">${g.rating_avg >= 4.5 && g.rating_n >= 3 ? "🏆 Top court · " : ""}★ ${g.rating_avg} (${g.rating_n})</span>` : ""}<span data-wx></span></div>
     ${(() => { const t = travelEst(g.miles); return t ? `<div class="hint travel">Estimated travel: drive ~${fmtMin(t.drive)}${t.bike ? ` · bike ~${fmtMin(t.bike)}` : ""}${t.walk ? ` · walk ~${fmtMin(t.walk)}` : ""} (rough estimates)</div>` : ""; })()}
     <details class="more"><summary>Calendar, directions &amp; share</summary><div class="calrow"><button type="button" data-cal="ics">Add to calendar (.ics)</button><a href="${esc(googleCalUrl(g))}" target="_blank" rel="noopener noreferrer">Google Calendar</a>
-      <a href="${esc(mapsUrl(g, "driving"))}" target="_blank" rel="noopener noreferrer">Drive directions</a><a href="${esc(mapsUrl(g, "bicycling"))}" target="_blank" rel="noopener noreferrer">Bike directions</a><a href="${esc(mapsUrl(g, "walking"))}" target="_blank" rel="noopener noreferrer">Walk directions</a>
+      <a href="${esc(mapsUrl(g, "driving"))}" target="_blank" rel="noopener noreferrer">Directions</a>
       <button type="button" data-trip="1">Plan my trip</button><button type="button" data-share="1">Share</button></div></details>`;
   div.querySelector('[data-cal="ics"]').addEventListener("click", () => downloadIcs(g));
   div.querySelector('[data-trip="1"]').addEventListener("click", () => tripReport(g));
@@ -1044,7 +991,7 @@ function render() {
   if (!shown.length) {
     const why = allGames.length
       ? `No open games on ${selDate === "later" ? "later dates" : fmtDay(selDate)} with these filters. ${allGames.length} games are open on other days: click All dates or a day that shows spots.`
-      : "No open games match these filters. Try a bigger distance, Anywhere in the US, remove the state, or host one.";
+      : "No open games match these filters. Try a bigger distance, Anywhere in the US, or host one.";
     return show($("find-msg"), why, "warn");
   }
   $("find-msg").hidden = true;
@@ -1076,7 +1023,7 @@ async function findGames() {
   try {
     await zipsReady;
     const { games } = await api("find", { skill_level: $("f-skill").value,
-      zip: $("f-zip").value.trim(), radius_miles: Number($("f-radius").value), state: $("f-state").value.trim() });
+      zip: $("f-zip").value.trim(), radius_miles: Number($("f-radius").value) });
     allGames = games; selDate = "";
     render(); jumpToSharedGame();
   } catch (e) { show($("find-msg"), e.message, "bad"); $("find-list").innerHTML = ""; $("date-strip").innerHTML = ""; }
@@ -1125,13 +1072,13 @@ async function loadTicker() {
     $("ttrack").style.setProperty("--dur", Math.max(30, list.length * 9) + "s");
     $("ticker").hidden = false;
     $("ttrack").querySelectorAll("a").forEach((a) => a.addEventListener("click", () => {
-      $("f-zip").value = a.dataset.zip; $("f-zip").dispatchEvent(new Event("input")); $("f-radius").value = "25"; $("f-state").value = "";
+      $("f-zip").value = a.dataset.zip; $("f-zip").dispatchEvent(new Event("input")); $("f-radius").value = "25";
       document.getElementById("tab-find").click(); findGames(); $("find-list").scrollIntoView({ behavior: "smooth" });
     }));
   } catch { $("ticker").hidden = true; }
 }
 loadTicker(); setInterval(() => { if (!document.hidden) loadTicker(); }, 15000);
-$("near-cp").addEventListener("click", () => { $("f-zip").value = "93407"; $("f-zip").dispatchEvent(new Event("input")); $("f-radius").value = "25"; $("f-state").value = ""; findGames(); });
+$("near-cp").addEventListener("click", () => { $("f-zip").value = "93407"; $("f-zip").dispatchEvent(new Event("input")); $("f-radius").value = "25"; findGames(); });
 $("use-loc").addEventListener("click", () => {
   const lab = $("f-zip-label");
   if (!navigator.geolocation) { lab.textContent = "Your browser can't share location. Type your ZIP code instead."; return; }
@@ -1140,7 +1087,7 @@ $("use-loc").addEventListener("click", () => {
     let best = null, bd = 1e9; const { latitude: la, longitude: lo } = pos.coords;
     for (const [zip, v] of Object.entries(window.ZIPS || {})) { const d = dist(la, lo, v[0], v[1]); if (d < bd) { bd = d; best = zip; } }
     if (!best || bd > 50) { lab.textContent = "You seem to be outside the US ZIP table. Type a ZIP code instead."; return; }
-    $("f-zip").value = best; $("f-zip").dispatchEvent(new Event("input")); $("f-radius").value = "25"; $("f-state").value = ""; findGames();
+    $("f-zip").value = best; $("f-zip").dispatchEvent(new Event("input")); $("f-radius").value = "25"; findGames();
   }, () => { lab.textContent = "Location was blocked. Type your ZIP code instead."; }, { timeout: 10000 });
 });
 // The Moderator tab is hidden from the public. Moderators open the site with #moderator at the end of the link
