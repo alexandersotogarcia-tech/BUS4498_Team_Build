@@ -192,7 +192,12 @@
   </section>
 
   <section id="panel-map" hidden>
-    <div class="hint" id="map-note">Pins show the games from your search on the Find a game tab. Pins sit at the center of each game's ZIP code, not the exact court.</div>
+    <div class="row">
+      <div><label for="m-q">Search the map (ZIP code or city)</label><input id="m-q" placeholder="e.g. 93401, Austin, or Chicago IL"></div>
+      <div><label for="m-radius">Distance</label><select id="m-radius"><option value="10">Within 10 miles</option><option value="25" selected>Within 25 miles</option><option value="50">Within 50 miles</option><option value="100">Within 100 miles</option><option value="250">Within 250 miles</option><option value="0">Anywhere in the US</option></select></div>
+    </div>
+    <button class="primary" id="m-go" type="button">Search map</button> <button class="secondary" id="m-area" type="button">Search this map area</button> <button class="secondary" id="m-all" type="button">Show all US games</button>
+    <div class="hint" id="map-note" style="margin-top:8px">Pins show the games from your search on the Find a game tab. Pins sit at the center of each game's ZIP code, not the exact court.</div>
     <div id="map" style="height:460px;margin-top:10px;border:1px solid var(--line)"></div>
   </section>
   <section id="panel-host" hidden>
@@ -425,6 +430,37 @@ function showMap() {
   note.textContent = pts.length ? `Showing ${allGames.length} game${allGames.length === 1 ? "" : "s"} from your search. Green pins have open spots. Pins sit at the center of each game's ZIP code, not the exact court.` : "No games to show yet. Search on the Find a game tab first.";
 }
 
+
+// Map search: a ZIP code or a city name (looked up in the built-in ZIP table), or the center of the map you are looking at.
+function resolvePlace(q) {
+  const Z = window.ZIPS || {}; q = q.trim();
+  if (/^\d{5}$/.test(q)) return Z[q] ? q : null;
+  const m = q.toLowerCase().replace(/,/g, " ").split(/\s+/).filter(Boolean);
+  if (!m.length) return null;
+  let st = ""; if (m.length > 1 && /^[a-z]{2}$/.test(m[m.length - 1])) st = m.pop().toUpperCase();
+  const city = m.join(" ");
+  const hits = Object.entries(Z).filter(([, v]) => String(v[2]).toLowerCase() === city && (!st || v[3] === st));
+  return hits.length ? hits[0][0] : null;
+}
+async function mapSearch(zip, radius) {
+  $("f-zip").value = zip; $("f-zip").dispatchEvent(new Event("input")); $("f-radius").value = String(radius); $("f-state").value = "";
+  await findGames(); showMap();
+}
+$("m-go").addEventListener("click", async () => {
+  const zip = resolvePlace($("m-q").value);
+  if (!zip) { $("map-note").textContent = "I couldn't find that place. Try a 5-digit ZIP code or a US city name like Austin or Chicago IL."; return; }
+  await mapSearch(zip, $("m-radius").value);
+});
+$("m-q").addEventListener("keydown", (e) => { if (e.key === "Enter") $("m-go").click(); });
+$("m-area").addEventListener("click", async () => {
+  if (!leafMap) return;
+  const c = leafMap.getCenter(); let best = null, bd = 1e9;
+  for (const [zip, v] of Object.entries(window.ZIPS || {})) { const d = dist(c.lat, c.lng, v[0], v[1]); if (d < bd) { bd = d; best = zip; } }
+  if (best) await mapSearch(best, $("m-radius").value);
+});
+$("m-all").addEventListener("click", async () => {
+  $("f-zip").value = ""; $("f-radius").value = "0"; $("f-state").value = ""; await findGames(); showMap();
+});
 function card(g, reason, rank) {
   const div = document.createElement("div");
   div.className = "req" + (reason ? " pick" : "");
