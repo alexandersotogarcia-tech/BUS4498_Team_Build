@@ -300,6 +300,7 @@
     <textarea id="description" style="min-height:60px;font-family:inherit"></textarea>
     <button class="primary" id="submit-btn" type="button">Submit game for review</button>
     <div id="submit-result" class="result" hidden></div>
+    <button class="secondary" id="copy-code" type="button" hidden style="margin-top:8px">Copy confirmation code</button>
     <div id="reply-box" hidden>
       <label for="reply">Your reply to our question</label>
       <textarea id="reply" style="min-height:60px;font-family:inherit"></textarea>
@@ -312,8 +313,8 @@
     <div id="mine-list"><p class="hint">Log in to see the games you joined.</p></div>
   </section>
   <section id="panel-status" hidden>
-    <label for="status-id">Listing ID</label>
-    <input id="status-id" placeholder="paste the ID you were given">
+    <label for="status-id">Confirmation code</label>
+    <input id="status-id" placeholder="paste the confirmation code you were given">
     <button class="primary" id="status-btn" type="button">Check status</button>
     <div id="status-result" class="result" hidden></div>
   </section>
@@ -837,9 +838,9 @@ let currentId = null;
 
 function describeSubmit(d) {
   if (d.status === "incomplete") return ["Your listing is incomplete. Please fix: " + d.missing.join(", "), "warn"];
-  if (d.status === "duplicate") return ["This looks like a duplicate of listing " + d.existing_id + ". Nothing was created.", "warn"];
-  if (d.status === "needs_info") return [`Listing ID: ${d.game_id}\nWe have a question: ${d.question}`, "warn"];
-  return [`Listing ID: ${d.game_id}\nStatus: waiting for the moderator's decision.\nReview result: ${d.recommendation}\n${d.reason || ""}`, "ok"];
+  if (d.status === "duplicate") return ["This looks like a duplicate of an existing listing (confirmation code " + d.existing_id + "). Nothing was created.", "warn"];
+  if (d.status === "needs_info") return [`Confirmation code: ${d.game_id}\nWe have a question: ${d.question}`, "warn"];
+  return [`Confirmation code: ${d.game_id}\nKeep this code: paste it in the Listing status tab to check your game.\nStatus: waiting for the moderator's decision.\nReview result: ${d.recommendation}\n${d.reason || ""}`, "ok"];
 }
 
 $("submit-btn").addEventListener("click", async () => {
@@ -850,11 +851,15 @@ $("submit-btn").addEventListener("click", async () => {
     const [text, kind] = describeSubmit(d);
     show($("submit-result"), text, kind);
     currentId = d.game_id || null;
+    $("copy-code").hidden = !currentId; $("copy-code").textContent = "Copy confirmation code";
     $("reply-box").hidden = d.status !== "needs_info";
   } catch (e) { show($("submit-result"), e.message, "bad"); }
   $("submit-btn").disabled = false;
 });
 
+$("copy-code").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(currentId); $("copy-code").textContent = "Copied!"; } catch (e) { $("copy-code").textContent = "Select the code above and copy it"; }
+});
 $("reply-btn").addEventListener("click", async () => {
   $("reply-btn").disabled = true;
   show($("submit-result"), "Re-reviewing with your reply...");
