@@ -58,7 +58,7 @@
   html { background:#f6f8f5; }
   body { background:var(--bg); color:var(--ink); font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; font-size:16px; font-weight:400; }
   html, body { background:transparent; } html { background:#f6f8f5; }
-  #hof .ox, #hof .oy, #hof .ball { display:none !important; }
+  #hof .ox, #hof .oy, #hof .ball, #hof .row { display:none !important; }
   #hof { display:block; background:linear-gradient(180deg,#f6f8f5 0%,#fdf1e6 100%); }
   #hof .row { font:900 64px/1.25 Inter,"Segoe UI",system-ui,sans-serif; letter-spacing:.02em; text-transform:uppercase; color:#e8590c; opacity:.11; animation:drift 70s linear infinite alternate; }
   #hof .row:nth-child(even) { color:#154734; opacity:.09; animation-duration:90s; animation-direction:alternate-reverse; }
@@ -346,7 +346,7 @@
     <div id="mod-msg" class="result" hidden></div>
     <div id="mod-list"></div>
   </section>
-  <p class="note">NBA conference, division and city names are used only to organize games by location, and the player names in the background are text only and the player figures are generic drawings, with no photos, logos or likenesses  Built by Cal Poly SLO students for a class project. This is not an official Cal Poly site and uses no university logos. It is not affiliated with or endorsed by the NBA or any player.</p>
+  <p class="note">NBA conference, division and city names are used only to organize games by location, and the player figures in the background are generic drawings, with no photos, logos, names or likenesses  Built by Cal Poly SLO students for a class project. This is not an official Cal Poly site and uses no university logos. It is not affiliated with or endorsed by the NBA or any player.</p>
 </main>
 <div class="faq"><h2>FAQ</h2>
   <details><summary>Do I need an account?</summary><p>Browsing and the map are open to everyone. To join a game you log in, so the host knows who is coming and we can email you a confirmation.</p></details>
@@ -521,7 +521,7 @@ tabs.forEach((t) => $("tab-" + t).addEventListener("click", () => {
 
 // Background: a few current players' names as faint text only (no photos, logos or likenesses).
 (function () {
-  const names = ["LeBron James","Stephen Curry","Kevin Durant","Victor Wembanyama","Jayson Tatum"];
+  const names = [""];
   const box = document.getElementById("hof");
   for (let r = 0; r < 14; r++) {
     const row = document.createElement("div"); row.className = "row";
